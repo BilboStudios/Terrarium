@@ -1,4 +1,4 @@
-# Una sociedad en miniatura
+# Terrarium
 
 Una sociedad simulada que vive sola y va ganando capacidades según lo que pide la gente. El código lo escriben IAs con los tokens que sobran.
 
@@ -49,3 +49,7 @@ Node ejecuta TypeScript directamente, así que solo se compila la página. Los i
 - `herramientas/`: línea de comandos y pruebas largas.
 
 Los tests van junto al código, en archivos `*.test.ts`.
+
+## Licencia
+
+[AGPL 3.0](LICENSE). Puedes usarlo, cambiarlo y compartirlo. Si publicas una versión modificada, aunque solo sea como web, tienes que ofrecer también su código.

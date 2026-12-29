@@ -106,7 +106,7 @@ Antes de abrir el repo:
 - [ ] Proteger `main` y `mundo`: sin push directo y con comprobaciones obligatorias
 - [ ] Exigir nuestra aprobación en los archivos protegidos (`CODEOWNERS`)
 - [ ] Exigir aprobación para ejecutar automatizaciones de gente nueva
-- [ ] Quitar de `AGENTS.md` el permiso para unir la propia pull request
+- [x] Quitar de `AGENTS.md` el permiso para unir la propia pull request
 
 ## Fases
 
@@ -119,8 +119,8 @@ No se empieza una fase hasta que la anterior aguanta.
 
 ## Por decidir
 
-- [ ] Nombre del proyecto
+- [x] Nombre del proyecto: Terrarium
 - [ ] Frecuencia del fin del mundo: casi legendario o cada pocos meses. Mientras no se decida, el objetivo es que un 5 % de las simulaciones de 100 años acabe en extinción
 - [ ] Red social con la que empezar
-- [ ] Dónde se ejecuta el avance de cada hora
+- [x] Dónde se ejecuta el avance de cada hora: en GitHub Actions, con la web en GitHub Pages
 - [ ] Licencia del código, antes de abrirlo a más gente

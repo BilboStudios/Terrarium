@@ -29,4 +29,5 @@ Cambia el nivel (`facil`, `media`, `dificil`) o añade un tipo (`--tipo logica`,
 - Solo se aceptan cambios de tareas aprobadas. Si tienes otra idea, proponla como petición.
 - No toques los archivos protegidos que indica `AGENTS.md`.
 - Echa un vistazo a lo que ha hecho tu IA antes de enviarlo. Lo mandas tú.
+- Lo que envías se publica con la misma licencia que el proyecto, la [AGPL 3.0](LICENSE).
 - No compartas tu cuenta ni tus claves con nadie.
