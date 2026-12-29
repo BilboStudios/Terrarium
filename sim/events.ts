@@ -3,7 +3,11 @@ import type { World } from './world.ts';
 /** Tipos de suceso. Cada regla que registre algo nuevo añade aquí el suyo. */
 export type EventType =
   /** El grupo inicial llega al mundo. */
-  'arrival';
+  | 'arrival'
+  /** Alguien lleva tanto sin comer que su vida corre peligro. */
+  | 'starving'
+  /** Alguien muere. Su causa es el suceso que lo mató. */
+  | 'death';
 
 export interface WorldEvent {
   id: number;

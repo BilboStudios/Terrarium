@@ -18,10 +18,20 @@ export interface Person {
   cell: number;
   /** Casillas que le quedan hasta su destino, que es la última. Vacío si no va a ninguna parte. */
   path: number[];
+  /** De 0 a 100. */
+  hunger: number;
+  tiredness: number;
+  /** Desde cuándo tiene el hambre al máximo y el suceso que lo registró. */
+  starving: { since: number; event: number } | null;
   /** Nombre de la acción que está haciendo. */
   activity: string | null;
   /** Su última decisión, para poder explicarla. */
   decision: Decision | null;
+}
+
+/** Un habitante tal como estaba al morir. */
+export interface DeadPerson extends Person {
+  diedAt: number;
 }
 
 export function ageInYears(person: Person, step: number): number {
@@ -52,6 +62,10 @@ export function createSettlers(random: RandomState, config: Config, map: WorldMa
     },
     cell: randomPick(random, cells),
     path: [],
+    // El mundo empieza a medianoche: llegan cansados y con algo de hambre.
+    hunger: randomInt(random, 0, 40),
+    tiredness: randomInt(random, 50, 90),
+    starving: null,
     activity: null,
     decision: null,
   }));
