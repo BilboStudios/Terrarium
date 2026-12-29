@@ -9,6 +9,7 @@
   "scripts": {
     "tipos": "tsc -p sim && tsc -p web && tsc -p herramientas",
     "test": "node --test \"sim/**/*.test.ts\" \"web/**/*.test.ts\" \"herramientas/**/*.test.ts\"",
+    "vista": "node herramientas/view.ts",
     "tarea": "node herramientas/tareas/cli.ts",
     "comprobar": "npm run tipos && npm test"
   },

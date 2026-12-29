@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Una sociedad en miniatura</title>
+<meta name="claude:search" content="Mapa en pixel art visto desde arriba, con lagos, arbustos y un grupo de habitantes que pasea. Se puede arrastrar, acercar, pausar, cambiar la velocidad y moverse por los días grabados. Es una simulación de una sociedad en miniatura, parecida a un juego de aldeas que solo se observa.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=VT323&display=swap">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="map" tabindex="0" role="img" aria-label="Mapa del mundo visto desde arriba. Con las flechas te mueves, con más y menos cambias el zoom y con la barra espaciadora pausas."></canvas>
+<p id="message" role="status">Cargando el mundo…</p>
+
+<header>
+  <h1>Una sociedad en miniatura</h1>
+  <p><span id="date"></span> <strong id="hour"></strong></p>
+  <p id="population"></p>
+</header>
+
+<div class="zoom">
+  <button id="zoom-in" type="button" aria-label="Acercar"><svg viewBox="0 0 12 12"><path d="M5 1h2v4h4v2H7v4H5V7H1V5h4z"/></svg></button>
+  <button id="zoom-out" type="button" aria-label="Alejar"><svg viewBox="0 0 12 12"><path d="M1 5h10v2H1z"/></svg></button>
+</div>
+
+<footer>
+  <button id="play" type="button" data-state="paused" aria-label="Reproducir">
+    <svg class="to-play" viewBox="0 0 12 12"><path d="M3 1h2v1h2v1h1v1h2v1h1v2h-1v1H8v1H7v1H5v1H3z"/></svg>
+    <svg class="to-pause" viewBox="0 0 12 12"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>
+  </button>
+  <input id="timeline" type="range" min="0" max="1" value="0" step="1" aria-label="Momento de la grabación">
+  <fieldset>
+    <legend>Velocidad</legend>
+    <label><input id="speed-1" type="radio" name="speed" value="1" checked><span>×1</span></label>
+    <label><input id="speed-4" type="radio" name="speed" value="4"><span>×4</span></label>
+    <label><input id="speed-16" type="radio" name="speed" value="16"><span>×16</span></label>
+  </fieldset>
+</footer>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>

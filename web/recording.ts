@@ -1,0 +1,90 @@
+// Formato de una simulación grabada. Lo escribe herramientas/record.ts y la vista solo lo reproduce.
+
+export const RECORDING_VERSION = 1;
+
+export interface Recording {
+  version: typeof RECORDING_VERSION;
+  /** Paso del mundo en el que empieza la grabación. */
+  startStep: number;
+  /** Número de instantes grabados. */
+  frames: number;
+  time: { minutesPerStep: number; daysPerYear: number };
+  map: { width: number; height: number; water: string; terrain: string };
+  bushes: Array<{ cell: number; food: number }>;
+  /** Cambios de comida: instante, arbusto y comida que queda. Por orden. */
+  bushChanges: Array<[frame: number, bush: number, food: number]>;
+  people: RecordedPerson[];
+}
+
+export interface RecordedPerson {
+  id: number;
+  sex: 'female' | 'male';
+  /** Primer instante en el que aparece. */
+  from: number;
+  /** Casilla en cada instante desde el primero. Si se acaba antes, ya no está. */
+  cells: number[];
+}
+
+export interface VisiblePerson {
+  id: number;
+  sex: 'female' | 'male';
+  /** Posición en casillas, con decimales mientras camina. */
+  x: number;
+  y: number;
+  /** -1 si camina hacia la izquierda, 1 hacia la derecha y 0 si está parado. */
+  walking: -1 | 0 | 1;
+}
+
+export function parseRecording(data: unknown): Recording {
+  const recording = data as Recording;
+  if (recording?.version !== RECORDING_VERSION) throw new Error('Esta grabación no se puede leer');
+  return recording;
+}
+
+/** Dónde está cada habitante en un instante, que puede caer entre dos grabados. */
+export function peopleAt(recording: Recording, time: number): VisiblePerson[] {
+  const { width } = recording.map;
+  const frame = Math.floor(time);
+  const progress = time - frame;
+  const visible: VisiblePerson[] = [];
+  for (const { id, sex, from, cells } of recording.people) {
+    const cell = cells[frame - from];
+    if (cell === undefined) continue;
+    const next = cells[frame - from + 1] ?? cell;
+    const x = cell % width;
+    const y = Math.floor(cell / width);
+    const dx = (next % width) - x;
+    const dy = Math.floor(next / width) - y;
+    const walking = next === cell ? 0 : dx < 0 ? -1 : 1;
+    visible.push({ id, sex, x: x + dx * progress, y: y + dy * progress, walking });
+  }
+  return visible;
+}
+
+/** Comida de cada arbusto en un instante. */
+export function foodAt(recording: Recording, time: number): number[] {
+  const food = recording.bushes.map((bush) => bush.food);
+  for (const [frame, bush, left] of recording.bushChanges) {
+    if (frame > time) break;
+    food[bush] = left;
+  }
+  return food;
+}
+
+export interface Clock {
+  year: number;
+  day: number;
+  /** Hora con decimales, de 0 a 24. */
+  hour: number;
+}
+
+export function clockAt(recording: Recording, time: number): Clock {
+  const { minutesPerStep, daysPerYear } = recording.time;
+  const minutes = (recording.startStep + time) * minutesPerStep;
+  const days = Math.floor(minutes / (24 * 60));
+  return {
+    year: Math.floor(days / daysPerYear) + 1,
+    day: (days % daysPerYear) + 1,
+    hour: (minutes / 60) % 24,
+  };
+}
