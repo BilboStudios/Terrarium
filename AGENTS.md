@@ -12,20 +12,18 @@ Las tareas son issues de GitHub. Solo se trabaja en las que tienen la etiqueta `
 4. Abre una pull request a `main` con `Closes #N`, qué has hecho y cómo lo has comprobado.
 5. Coge la siguiente, hasta el número de tareas que te hayan pedido. No tengas dos reservadas a la vez, salvo que la anterior ya esté en revisión.
 
-Hasta que exista `npm run tarea` (issue #16), coge la issue que te indiquen, asígnala con `gh` y crea la rama a mano.
-
 Si te atascas, sube lo que tengas, explica el motivo en la issue, quítate la asignación y pasa a otra.
 
 ### Quién une las pull requests
 
-- **Durante la fase 1**, si te ha lanzado un mantenedor, puedes unir tu propia pull request cuando pasen todas las comprobaciones, salvo que toque un archivo protegido.
-- **En los demás casos**, la une siempre un mantenedor. No sigas con tareas que dependan de una sin unir.
+La une siempre un mantenedor, también si te ha lanzado él. No sigas con tareas que dependan de una sin unir.
 
 ### Archivos protegidos
 
 Solo los cambian los mantenedores, o una tarea que lo pida expresamente:
 
 - `AGENTS.md`, `CLAUDE.md`, `PROYECTO.md` y `COLABORAR.md`
+- `LICENSE`
 - `.github/`
 - las dependencias y los scripts de `package.json`
 - los límites de la prueba de 100 años

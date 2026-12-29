@@ -1,0 +1,9 @@
+# Archivos protegidos: sus cambios necesitan la aprobación de un mantenedor.
+/AGENTS.md @BilboStudios
+/CLAUDE.md @BilboStudios
+/PROYECTO.md @BilboStudios
+/COLABORAR.md @BilboStudios
+/LICENSE @BilboStudios
+/.github/ @BilboStudios
+/package.json @BilboStudios
+/package-lock.json @BilboStudios
