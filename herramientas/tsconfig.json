@@ -1,0 +1,6 @@
+{
+  // Incluye también los tests de sim y web, que sí necesitan Node.
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": { "lib": ["es2024", "dom", "dom.iterable"], "types": ["node"] },
+  "include": ["**/*.ts", "../sim/**/*.test.ts", "../web/**/*.test.ts"]
+}

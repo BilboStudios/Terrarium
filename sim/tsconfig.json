@@ -1,0 +1,7 @@
+{
+  // Sin tipos de Node ni de navegador: si una regla intenta usar archivos, red o DOM, no compila.
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": { "lib": ["es2024"], "types": [] },
+  "include": ["**/*.ts"],
+  "exclude": ["**/*.test.ts"]
+}
