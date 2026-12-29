@@ -1,3 +1,6 @@
 // Punto de entrada de la simulación.
+export * from './bushes.ts';
 export * from './clock.ts';
+export * from './config.ts';
+export * from './map.ts';
 export * from './random.ts';
