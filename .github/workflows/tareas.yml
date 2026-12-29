@@ -1,0 +1,41 @@
+name: Tareas
+
+# El texto de los comentarios no se pasa nunca a los pasos: el script los lee de la API como datos.
+on:
+  issue_comment:
+    types: [created]
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+jobs:
+  tareas:
+    if: >-
+      github.event_name != 'issue_comment' ||
+      (!github.event.issue.pull_request && startsWith(github.event.comment.body, '/cojo'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # De una en una. Si GitHub cancela una en espera, la siguiente atiende todo lo pendiente.
+    concurrency:
+      group: tareas
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - if: github.event_name == 'issue_comment'
+        run: node herramientas/tareas/automation.ts
+      - if: github.event_name != 'issue_comment'
+        run: node herramientas/tareas/automation.ts liberar

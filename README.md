@@ -17,6 +17,8 @@ npm run comprobar
 
 `npm run comprobar` pasa los tipos y los tests, igual que la comprobación automática de GitHub. Por separado son `npm run tipos` y `npm test`.
 
+`npm run tarea` reserva la siguiente tarea libre y crea su rama. Acepta `-- --nivel facil` y `-- --tipo logica`.
+
 Node ejecuta TypeScript directamente, así que no hay paso de compilación. Los imports llevan la extensión `.ts`.
 
 ## Carpetas
