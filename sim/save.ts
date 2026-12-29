@@ -13,6 +13,12 @@ const MIGRATIONS: readonly Migration[] = [
   (state) => ({ ...state, events: [] }),
   // 3 → 4: los habitantes deciden qué hacer.
   (state) => ({ ...state, people: mapPeople(state, (person) => ({ ...person, activity: null, decision: null })) }),
+  // 4 → 5: tienen hambre y sueño, y pueden morir. Empiezan saciados y descansados.
+  (state) => ({
+    ...state,
+    people: mapPeople(state, (person) => ({ ...person, hunger: 0, tiredness: 0, starving: null })),
+    dead: [],
+  }),
 ];
 
 function mapPeople(state: SavedState, change: (person: SavedState) => SavedState): SavedState[] {
