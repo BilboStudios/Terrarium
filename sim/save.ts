@@ -1,0 +1,34 @@
+import { WORLD_VERSION, type World } from './world.ts';
+
+type SavedState = Record<string, unknown>;
+
+/** Convierte un estado de la versión N, que es su posición más uno, a la N + 1. */
+export type Migration = (state: SavedState) => SavedState;
+
+/** Añade aquí una migración por cada cambio de `WORLD_VERSION`, sin tocar las anteriores. */
+const MIGRATIONS: readonly Migration[] = [];
+
+export function serializeWorld(world: World): string {
+  return JSON.stringify(world);
+}
+
+export function deserializeWorld(text: string): World {
+  return migrate(JSON.parse(text), MIGRATIONS, WORLD_VERSION) as unknown as World;
+}
+
+export function migrate(state: unknown, migrations: readonly Migration[], target: number): SavedState {
+  const version = (state as SavedState | null)?.['version'];
+  if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
+    throw new Error('El archivo no contiene un mundo guardado');
+  }
+  if (version > target) {
+    throw new Error(`El mundo es de la versión ${version} y este código solo llega a la ${target}`);
+  }
+  let current = state as SavedState;
+  for (let from = version; from < target; from++) {
+    const migration = migrations[from - 1];
+    if (!migration) throw new Error(`Falta la migración de la versión ${from} a la ${from + 1}`);
+    current = { ...migration(current), version: from + 1 };
+  }
+  return current;
+}

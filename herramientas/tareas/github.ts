@@ -41,7 +41,9 @@ export function run(program: string, args: string[], input?: string): Promise<st
       if (error) reject(new Error(stderr.trim() || error.message));
       else resolve(stdout);
     });
-    child.stdin?.end(input ?? '');
+    // Si el programa acaba sin leer la entrada, lo que cuenta es su código de salida.
+    child.stdin?.on('error', () => {});
+    child.stdin?.end(input);
   });
 }
 
