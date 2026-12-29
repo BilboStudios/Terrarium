@@ -5,7 +5,7 @@ on:
   schedule:
     # Cada hora, lejos de la hora en punto, que es cuando GitHub más se retrasa.
     # A veces no lo lanza: por eso se preparan dos días por delante y hay dos intentos por hora.
-    - cron: '23,53 * * * *'
+    - cron: '11,41 * * * *'
   # Así un cambio aceptado se publica enseguida.
   push:
     branches: [main]
