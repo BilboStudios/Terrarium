@@ -1,6 +1,6 @@
 // Formato de una simulación grabada. Lo escribe herramientas/record.ts y la vista solo lo reproduce.
 
-export const RECORDING_VERSION = 1;
+export const RECORDING_VERSION = 2;
 
 export interface Recording {
   version: typeof RECORDING_VERSION;
@@ -23,6 +23,8 @@ export interface RecordedPerson {
   from: number;
   /** Casilla en cada instante desde el primero. Si se acaba antes, ya no está. */
   cells: number[];
+  /** Cambios de actividad: instante y nombre. Por orden. */
+  activities: Array<[frame: number, activity: string]>;
 }
 
 export interface VisiblePerson {
@@ -33,6 +35,8 @@ export interface VisiblePerson {
   y: number;
   /** -1 si camina hacia la izquierda, 1 hacia la derecha y 0 si está parado. */
   walking: -1 | 0 | 1;
+  /** Qué está haciendo, o null si no consta. */
+  activity: string | null;
 }
 
 export function parseRecording(data: unknown): Recording {
@@ -47,7 +51,7 @@ export function peopleAt(recording: Recording, time: number): VisiblePerson[] {
   const frame = Math.floor(time);
   const progress = time - frame;
   const visible: VisiblePerson[] = [];
-  for (const { id, sex, from, cells } of recording.people) {
+  for (const { id, sex, from, cells, activities } of recording.people) {
     const cell = cells[frame - from];
     if (cell === undefined) continue;
     const next = cells[frame - from + 1] ?? cell;
@@ -56,9 +60,21 @@ export function peopleAt(recording: Recording, time: number): VisiblePerson[] {
     const dx = (next % width) - x;
     const dy = Math.floor(next / width) - y;
     const walking = next === cell ? 0 : dx < 0 ? -1 : 1;
-    visible.push({ id, sex, x: x + dx * progress, y: y + dy * progress, walking });
+    visible.push({ id, sex, x: x + dx * progress, y: y + dy * progress, walking, activity: activityAt(activities, frame) });
   }
   return visible;
+}
+
+function activityAt(activities: RecordedPerson['activities'], frame: number): string | null {
+  // Búsqueda binaria del último cambio que ya ha ocurrido.
+  let low = 0;
+  let high = activities.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if ((activities[middle]?.[0] ?? Infinity) <= frame) low = middle + 1;
+    else high = middle;
+  }
+  return activities[low - 1]?.[1] ?? null;
 }
 
 /** Comida de cada arbusto en un instante. */

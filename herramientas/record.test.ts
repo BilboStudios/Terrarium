@@ -14,8 +14,8 @@ test('la grabación reproduce lo mismo que la simulación', () => {
   for (const frame of [0, 1, 99, 200]) {
     advance(world, DEFAULT_CONFIG, frame - world.step);
     assert.deepEqual(
-      peopleAt(recording, frame).map(({ id, x, y }) => [id, y * world.map.width + x]),
-      world.people.map(({ id, cell }) => [id, cell]),
+      peopleAt(recording, frame).map(({ id, x, y, activity }) => [id, y * world.map.width + x, activity]),
+      world.people.map(({ id, cell, activity }) => [id, cell, activity]),
     );
     assert.deepEqual(foodAt(recording, frame), world.map.bushes.map((bush) => bush.food));
   }
