@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { STEPS_PER_DAY } from './clock.ts';
 import { DEFAULT_CONFIG } from './config.ts';
 import { deserializeWorld, migrate, serializeWorld } from './save.ts';
-import { advance, createWorld } from './world.ts';
+import { advance, createWorld, WORLD_VERSION } from './world.ts';
 
 test('avanzar 10 días da lo mismo que avanzar 5, guardar, cargar y avanzar 5', () => {
   // Con los arbustos vacíos hay cambios en marcha en el momento de guardar.
@@ -36,6 +38,15 @@ test('aplica las migraciones en orden desde la versión guardada', () => {
   assert.deepEqual(migrate({ version: 1 }, migrations, 3), { version: 3, trail: 'uno, dos' });
   assert.deepEqual(migrate({ version: 2, trail: 'x' }, migrations, 3), { version: 3, trail: 'x, dos' });
   assert.deepEqual(migrate({ version: 3 }, migrations, 3), { version: 3 });
+});
+
+test('carga un mundo de la versión 1 y puede seguir con él', () => {
+  const world = deserializeWorld(readFileSync(join(import.meta.dirname, 'fixtures/world-v1.json'), 'utf8'));
+  assert.equal(world.version, WORLD_VERSION);
+  assert.equal(world.step, 100);
+  assert.deepEqual(world.people, []);
+  advance(world, DEFAULT_CONFIG, STEPS_PER_DAY);
+  assert.equal(world.step, 244);
 });
 
 test('rechaza archivos que no puede cargar', () => {

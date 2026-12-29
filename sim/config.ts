@@ -19,9 +19,21 @@ export interface BushConfig {
   stepsPerFood: number;
 }
 
+export interface SettlersConfig {
+  count: number;
+  /** Edades en años, ambas incluidas. */
+  minAge: number;
+  maxAge: number;
+  /** Casillas que ocupa el campamento inicial. */
+  campCells: number;
+}
+
 export interface Config {
   map: MapConfig;
   bushes: BushConfig;
+  settlers: SettlersConfig;
+  walking: { cellsPerStep: number };
+  wandering: { chancePerStep: number; radius: number };
 }
 
 export const DEFAULT_CONFIG: Config = {
@@ -38,4 +50,12 @@ export const DEFAULT_CONFIG: Config = {
     maxFood: 5,
     stepsPerFood: 72,
   },
+  settlers: {
+    count: 50,
+    minAge: 16,
+    maxAge: 45,
+    campCells: 120,
+  },
+  walking: { cellsPerStep: 1 },
+  wandering: { chancePerStep: 0.06, radius: 10 },
 };

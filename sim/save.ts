@@ -6,7 +6,10 @@ type SavedState = Record<string, unknown>;
 export type Migration = (state: SavedState) => SavedState;
 
 /** Añade aquí una migración por cada cambio de `WORLD_VERSION`, sin tocar las anteriores. */
-const MIGRATIONS: readonly Migration[] = [];
+const MIGRATIONS: readonly Migration[] = [
+  // 1 → 2: aparecen los habitantes. Los mundos anteriores estaban vacíos y siguen así.
+  (state) => ({ ...state, people: [], nextPersonId: 1 }),
+];
 
 export function serializeWorld(world: World): string {
   return JSON.stringify(world);

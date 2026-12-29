@@ -1,0 +1,51 @@
+import { STEPS_PER_YEAR } from './clock.ts';
+import type { Config } from './config.ts';
+import { isWalkable, neighbours, type WorldMap } from './map.ts';
+import { randomChance, randomInt, randomPick, type RandomState } from './random.ts';
+
+export const TRAITS = ['sociability', 'generosity', 'courage', 'temper'] as const;
+export type Trait = (typeof TRAITS)[number];
+
+export interface Person {
+  id: number;
+  sex: 'female' | 'male';
+  /** Paso en el que nació. Es negativo si nació antes de que empezara el mundo. */
+  bornAt: number;
+  /** Cada rasgo va de 0 a 100. */
+  traits: Record<Trait, number>;
+  /** Casilla en la que está. */
+  cell: number;
+  /** Casillas que le quedan hasta su destino, que es la última. Vacío si no va a ninguna parte. */
+  path: number[];
+}
+
+export function ageInYears(person: Person, step: number): number {
+  return Math.floor((step - person.bornAt) / STEPS_PER_YEAR);
+}
+
+/** Crea el grupo inicial, reunido alrededor de un punto al azar. */
+export function createSettlers(random: RandomState, config: Config, map: WorldMap): Person[] {
+  const { count, minAge, maxAge, campCells } = config.settlers;
+  const walkable = [...map.terrain].flatMap((_, cell) => (isWalkable(map, cell) ? [cell] : []));
+  const camp = new Set([randomPick(random, walkable)]);
+  // Un Set admite añadir elementos mientras se recorre: así el campamento crece desde el centro.
+  for (const cell of camp) {
+    for (const next of neighbours(map.width, map.height, cell)) {
+      if (camp.size < campCells && isWalkable(map, next)) camp.add(next);
+    }
+  }
+  const cells = [...camp];
+  return Array.from({ length: count }, (_, i) => ({
+    id: i + 1,
+    sex: randomChance(random, 0.5) ? 'female' : 'male',
+    bornAt: -randomInt(random, minAge * STEPS_PER_YEAR, (maxAge + 1) * STEPS_PER_YEAR - 1),
+    traits: {
+      sociability: randomInt(random, 0, 100),
+      generosity: randomInt(random, 0, 100),
+      courage: randomInt(random, 0, 100),
+      temper: randomInt(random, 0, 100),
+    },
+    cell: randomPick(random, cells),
+    path: [],
+  }));
+}

@@ -1,10 +1,11 @@
 import type { Config } from './config.ts';
 import { generateMap, type WorldMap } from './map.ts';
+import { createSettlers, type Person } from './person.ts';
 import { createRandom, type RandomState } from './random.ts';
 import { RULES } from './rules/index.ts';
 
 /** Versión de la forma del estado. Al cambiarla, añade la migración en `save.ts`. */
-export const WORLD_VERSION = 1;
+export const WORLD_VERSION = 2;
 
 /** Todo el estado del mundo. Solo contiene datos que se pueden guardar como JSON. */
 export interface World {
@@ -14,11 +15,16 @@ export interface World {
   step: number;
   random: RandomState;
   map: WorldMap;
+  /** Por orden de nacimiento o llegada. */
+  people: Person[];
+  nextPersonId: number;
 }
 
 export function createWorld(seed: number, config: Config): World {
   const random = createRandom(seed);
-  return { version: WORLD_VERSION, seed, step: 0, map: generateMap(random, config), random };
+  const map = generateMap(random, config);
+  const people = createSettlers(random, config, map);
+  return { version: WORLD_VERSION, seed, step: 0, random, map, people, nextPersonId: people.length + 1 };
 }
 
 /** Avanza el mundo los pasos indicados, modificándolo. */
