@@ -1,2 +1,3 @@
-// Punto de entrada de la simulación. Las tareas siguientes exportan desde aquí.
-export {};
+// Punto de entrada de la simulación.
+export * from './clock.ts';
+export * from './random.ts';
