@@ -3,8 +3,8 @@ import {
   APPROVED,
   BOT,
   branchName,
-  CLAIM,
   hasLabel,
+  isClaim,
   marker,
   openDependencies,
   type Outcome,
@@ -32,7 +32,7 @@ export async function attendClaims(api: Api, repo: string, now: number): Promise
       .map((comment) => parseMarker(comment.body)?.commentId),
   );
   const claims = comments
-    .filter((comment) => comment.body?.trim() === CLAIM && comment.user && comment.user.type !== 'Bot')
+    .filter((comment) => isClaim(comment.body) && comment.user && comment.user.type !== 'Bot')
     .filter((comment) => !answered.has(comment.id))
     .sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id - b.id);
   for (const claim of claims) await attendClaim(api, repo, claim);

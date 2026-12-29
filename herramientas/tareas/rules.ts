@@ -18,6 +18,11 @@ export function isAssignedTo(issue: Issue, login: string): boolean {
   return issue.assignees.some((user) => user.login.toLowerCase() === login.toLowerCase());
 }
 
+/** La primera línea tiene que ser exactamente `/cojo`. Lo demás se ignora: algunas herramientas añaden una firma. */
+export function isClaim(body: string | null): boolean {
+  return body?.split('\n', 1)[0]?.trim() === CLAIM;
+}
+
 /** Lee la línea "Depende de: #5, #6" de la descripción. */
 export function parseDependencies(body: string | null): number[] {
   const line = /^[\s*-]*Depende de:[* ]*(.*)$/im.exec(body ?? '')?.[1] ?? '';

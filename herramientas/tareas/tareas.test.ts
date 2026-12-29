@@ -184,7 +184,7 @@ test('se puede coger otra cuando la anterior está en revisión, no si es un bor
   assert.equal(result.issue.number, 2);
 });
 
-test('el texto de los comentarios solo cuenta si es exactamente /cojo', async () => {
+test('el texto de los comentarios solo cuenta si la primera línea es exactamente /cojo', async () => {
   const github = new FakeGitHub();
   github.addIssue(1);
   github.comment(1, 'mala', '/cojo; rm -rf /');
@@ -192,6 +192,14 @@ test('el texto de los comentarios solo cuenta si es exactamente /cojo', async ()
   await github.runBot();
   assert.deepEqual(github.assignees(1), []);
   assert.equal(github.comments.length, 2);
+});
+
+test('acepta la firma que algunas herramientas añaden al comentario', async () => {
+  const github = new FakeGitHub();
+  github.addIssue(1);
+  github.comment(1, 'ana', '/cojo\r\n\r\n---\r\n_Hecho con una IA_');
+  await github.runBot();
+  assert.deepEqual(github.assignees(1), ['ana']);
 });
 
 test('nadie puede hacerse pasar por la automatización', async () => {
