@@ -6,7 +6,7 @@ import { createRandom, type RandomState } from './random.ts';
 import { RULES } from './rules/index.ts';
 
 /** Versión de la forma del estado. Al cambiarla, añade la migración en `save.ts`. */
-export const WORLD_VERSION = 3;
+export const WORLD_VERSION = 4;
 
 /** Todo el estado del mundo. Solo contiene datos que se pueden guardar como JSON. */
 export interface World {

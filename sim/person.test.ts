@@ -85,6 +85,7 @@ test('llegan a su destino andando y sin pisar el agua', () => {
   const target = world.map.bushes[0]?.cell;
   assert.ok(person && target !== undefined);
   person.path = findPath(world.map, person.cell, target) ?? [];
+  person.activity = 'stroll'; // Ya está de camino: no decide otra cosa hasta llegar.
   const steps = person.path.length;
   assert.ok(steps > 0);
   advance(world, DEFAULT_CONFIG, steps);

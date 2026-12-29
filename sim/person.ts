@@ -1,5 +1,6 @@
 import { STEPS_PER_YEAR } from './clock.ts';
 import type { Config } from './config.ts';
+import type { Decision } from './decision.ts';
 import { isWalkable, neighbours, type WorldMap } from './map.ts';
 import { randomChance, randomInt, randomPick, type RandomState } from './random.ts';
 
@@ -17,6 +18,10 @@ export interface Person {
   cell: number;
   /** Casillas que le quedan hasta su destino, que es la última. Vacío si no va a ninguna parte. */
   path: number[];
+  /** Nombre de la acción que está haciendo. */
+  activity: string | null;
+  /** Su última decisión, para poder explicarla. */
+  decision: Decision | null;
 }
 
 export function ageInYears(person: Person, step: number): number {
@@ -47,5 +52,7 @@ export function createSettlers(random: RandomState, config: Config, map: WorldMa
     },
     cell: randomPick(random, cells),
     path: [],
+    activity: null,
+    decision: null,
   }));
 }

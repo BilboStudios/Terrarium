@@ -11,7 +11,13 @@ const MIGRATIONS: readonly Migration[] = [
   (state) => ({ ...state, people: [], nextPersonId: 1 }),
   // 2 → 3: aparece el registro de sucesos. Lo ocurrido antes no quedó apuntado.
   (state) => ({ ...state, events: [] }),
+  // 3 → 4: los habitantes deciden qué hacer.
+  (state) => ({ ...state, people: mapPeople(state, (person) => ({ ...person, activity: null, decision: null })) }),
 ];
+
+function mapPeople(state: SavedState, change: (person: SavedState) => SavedState): SavedState[] {
+  return (state['people'] as SavedState[]).map(change);
+}
 
 export function serializeWorld(world: World): string {
   return JSON.stringify(world);

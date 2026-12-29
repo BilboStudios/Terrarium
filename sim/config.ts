@@ -33,7 +33,10 @@ export interface Config {
   bushes: BushConfig;
   settlers: SettlersConfig;
   walking: { cellsPerStep: number };
-  wandering: { chancePerStep: number; radius: number };
+  /** Solo se sortea entre las acciones que llegan a esta parte de la mejor puntuación, de 0 a 1. */
+  decision: { closeToBest: number };
+  rest: { score: number; endChance: number };
+  stroll: { score: number; courageWeight: number; radius: number };
 }
 
 export const DEFAULT_CONFIG: Config = {
@@ -57,5 +60,7 @@ export const DEFAULT_CONFIG: Config = {
     campCells: 120,
   },
   walking: { cellsPerStep: 1 },
-  wandering: { chancePerStep: 0.06, radius: 10 },
+  decision: { closeToBest: 0.7 },
+  rest: { score: 22, endChance: 0.1 },
+  stroll: { score: 15, courageWeight: 0.15, radius: 10 },
 };
