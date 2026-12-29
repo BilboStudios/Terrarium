@@ -17,7 +17,7 @@ if (!Number.isSafeInteger(seed) || seed < 0) throw new Error('--semilla tiene qu
 
 const directory = join(values.carpeta, 'web');
 const site = advanceLive(
-  { directory, worldFile: join(values.carpeta, 'world.json'), now: Date.now(), seed, daysAhead: 12, daysKept: 48 },
+  { directory, worldFile: join(values.carpeta, 'world.json'), now: Date.now(), seed, daysAhead: 48, daysKept: 48 },
   DEFAULT_CONFIG,
 );
 buildPage(directory);
