@@ -27,7 +27,7 @@ test('se añade una acción nueva sin tocar las demás y se sabe por qué se eli
   assert.equal(person.decision?.chosen, 'dance');
   assert.equal(person.decision?.step, world.step);
   assert.deepEqual(person.decision?.options[0], { action: 'dance', score: 500, reasons: { music: 90 } });
-  assert.deepEqual(new Set(person.decision?.options.map(({ action }) => action)), new Set(['rest', 'sleep', 'stroll', 'dance']));
+  assert.deepEqual(new Set(person.decision?.options.map(({ action }) => action)), new Set(['rest', 'seek-company', 'sleep', 'stroll', 'dance']));
 });
 
 test('elige entre las mejores con azar, según su puntuación', () => {

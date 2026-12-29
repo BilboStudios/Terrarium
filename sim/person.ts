@@ -3,6 +3,7 @@ import type { Config } from './config.ts';
 import type { Decision } from './decision.ts';
 import { isWalkable, neighbours, type WorldMap } from './map.ts';
 import { randomChance, randomInt, randomPick, type RandomState } from './random.ts';
+import type { Relation } from './relations.ts';
 
 export const TRAITS = ['sociability', 'generosity', 'courage', 'temper'] as const;
 export type Trait = (typeof TRAITS)[number];
@@ -27,6 +28,10 @@ export interface Person {
   activity: string | null;
   /** Su última decisión, para poder explicarla. */
   decision: Decision | null;
+  /** Persona a la que va dirigida la acción, si la hay. */
+  target: number | null;
+  /** Gente a la que conoce, por el orden en que la conoció. */
+  relations: Relation[];
 }
 
 /** Un habitante tal como estaba al morir. */
@@ -68,5 +73,7 @@ export function createSettlers(random: RandomState, config: Config, map: WorldMa
     starving: null,
     activity: null,
     decision: null,
+    target: null,
+    relations: [],
   }));
 }
