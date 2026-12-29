@@ -1,0 +1,18 @@
+{
+  "name": "simulacion-sociedad",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "tipos": "tsc -p sim && tsc -p web && tsc -p herramientas",
+    "test": "node --test \"sim/**/*.test.ts\" \"web/**/*.test.ts\" \"herramientas/**/*.test.ts\"",
+    "comprobar": "npm run tipos && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2"
+  }
+}
