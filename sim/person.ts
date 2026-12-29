@@ -7,14 +7,23 @@ import type { Relation } from './relations.ts';
 
 export const TRAITS = ['sociability', 'generosity', 'courage', 'temper'] as const;
 export type Trait = (typeof TRAITS)[number];
+/** Cada rasgo va de 0 a 100. */
+export type Traits = Record<Trait, number>;
 
 export interface Person {
   id: number;
   sex: 'female' | 'male';
   /** Paso en el que nació. Es negativo si nació antes de que empezara el mundo. */
   bornAt: number;
-  /** Cada rasgo va de 0 a 100. */
-  traits: Record<Trait, number>;
+  /** Null si llegó de fuera y no se sabe. */
+  mother: number | null;
+  father: number | null;
+  partner: number | null;
+  /** El padre puede morir antes del parto, así que se guarda su carácter. */
+  pregnancy: { since: number; father: number; fatherTraits: Traits; event: number } | null;
+  /** Quien lleva en brazos a un bebé. */
+  carer: number | null;
+  traits: Traits;
   /** Casilla en la que está. */
   cell: number;
   /** Casillas que le quedan hasta su destino, que es la última. Vacío si no va a ninguna parte. */
@@ -22,8 +31,8 @@ export interface Person {
   /** De 0 a 100. */
   hunger: number;
   tiredness: number;
-  /** Desde cuándo tiene el hambre al máximo y el suceso que lo registró. */
-  starving: { since: number; event: number } | null;
+  /** Desde cuándo tiene el hambre al máximo, y el suceso que lo registró si ya corre peligro. */
+  starving: { since: number; event: number | null } | null;
   /** Nombre de la acción que está haciendo. */
   activity: string | null;
   /** Su última decisión, para poder explicarla. */
@@ -59,6 +68,11 @@ export function createSettlers(random: RandomState, config: Config, map: WorldMa
     id: i + 1,
     sex: randomChance(random, 0.5) ? 'female' : 'male',
     bornAt: -randomInt(random, minAge * STEPS_PER_YEAR, (maxAge + 1) * STEPS_PER_YEAR - 1),
+    mother: null,
+    father: null,
+    partner: null,
+    pregnancy: null,
+    carer: null,
     traits: {
       sociability: randomInt(random, 0, 100),
       generosity: randomInt(random, 0, 100),

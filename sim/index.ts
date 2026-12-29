@@ -4,6 +4,7 @@ export * from './clock.ts';
 export * from './config.ts';
 export * from './decision.ts';
 export * from './events.ts';
+export * from './family.ts';
 export * from './map.ts';
 export * from './path.ts';
 export * from './person.ts';

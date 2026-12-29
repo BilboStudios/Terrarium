@@ -87,5 +87,5 @@ test('con el trato aparecen amigos y enemigos, y no siempre es mutuo', () => {
   assert.ok(bonds.some(({ relation }) => relation.bond === 'enemy'));
   assert.ok(bonds.every(({ relation }) => Math.abs(relation.affinity) <= 100));
   const [a, b] = world.people as [Person, Person];
-  assert.notEqual(naturalAffinity(a, b), naturalAffinity(b, a));
+  assert.notEqual(naturalAffinity(a, b, DEFAULT_CONFIG), naturalAffinity(b, a, DEFAULT_CONFIG));
 });
