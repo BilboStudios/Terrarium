@@ -41,7 +41,8 @@ export interface Config {
     /** Parte del hambre que se acumula al dormir, de 0 a 1. */
     hungerWhileAsleep: number;
     tirednessPerStep: number;
-    /** Pasos que se aguanta con el hambre al máximo. */
+    /** Pasos con el hambre al máximo tras los que la vida corre peligro, y tras los que se muere. */
+    dangerSteps: number;
     starvationSteps: number;
   };
   searchFood: { minHunger: number; distanceWeight: number };
@@ -83,6 +84,35 @@ export interface Config {
     radius: number;
     endChance: number;
   };
+  couples: {
+    /** Afinidad mínima de los dos para emparejarse. */
+    minAffinity: number;
+    /** Por debajo de esta, cualquiera de los dos rompe. */
+    breakAffinity: number;
+    /** Afinidad añadida que da el trato entre parejas y entre familiares cercanos. */
+    partnerBonus: number;
+    familyBonus: number;
+  };
+  births: {
+    pregnancyDays: number;
+    /** Probabilidad diaria de embarazo sin nada de hambre. Con hambre baja muy deprisa. */
+    chancePerDay: number;
+    maxAge: number;
+    /** Años entre un hijo y el siguiente embarazo. */
+    restYears: number;
+  };
+  childhood: {
+    /** Hasta esta edad van en brazos y dependen de quien los cuida. */
+    infantYears: number;
+    adultAge: number;
+    /** Parte del carácter que viene de los padres, de 0 a 1. */
+    inherited: number;
+    /** Hambre con la que se les da de comer y cuánta le cuesta a quien los cuida. */
+    nurseHunger: number;
+    nurseCost: number;
+    adoptionRadius: number;
+  };
+  ageing: { startAge: number; maxAge: number };
   rest: { score: number; endChance: number };
   stroll: { score: number; courageWeight: number; radius: number };
 }
@@ -109,7 +139,7 @@ export const DEFAULT_CONFIG: Config = {
   },
   walking: { cellsPerStep: 1 },
   decision: { closeToBest: 0.7 },
-  needs: { hungerPerStep: 0.6, hungerWhileAsleep: 0.5, tirednessPerStep: 1, starvationSteps: 432 },
+  needs: { hungerPerStep: 0.6, hungerWhileAsleep: 0.5, tirednessPerStep: 1, dangerSteps: 144, starvationSteps: 432 },
   searchFood: { minHunger: 30, distanceWeight: 0.3 },
   eat: { minHunger: 15, bonus: 20, hungerPerFood: 30 },
   sleep: {
@@ -139,6 +169,17 @@ export const DEFAULT_CONFIG: Config = {
     radius: 12,
     endChance: 0.1,
   },
+  couples: { minAffinity: 25, breakAffinity: 0, partnerBonus: 30, familyBonus: 40 },
+  births: { pregnancyDays: 18, chancePerDay: 0.035, maxAge: 45, restYears: 2 },
+  childhood: {
+    infantYears: 3,
+    adultAge: 16,
+    inherited: 0.6,
+    nurseHunger: 40,
+    nurseCost: 10,
+    adoptionRadius: 8,
+  },
+  ageing: { startAge: 45, maxAge: 95 },
   rest: { score: 22, endChance: 0.1 },
   stroll: { score: 15, courageWeight: 0.15, radius: 10 },
 };

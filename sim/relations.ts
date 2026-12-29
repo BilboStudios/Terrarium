@@ -1,5 +1,6 @@
 import type { Config } from './config.ts';
 import { type NewEvent, recordEvent } from './events.ts';
+import { isCloseFamily } from './family.ts';
 import type { Person } from './person.ts';
 import type { World } from './world.ts';
 
@@ -58,11 +59,13 @@ export function changeAffinity(
 }
 
 /** Lo que `from` acaba sintiendo por `to` con el trato diario: depende del carácter de ambos y de su química. */
-export function naturalAffinity(from: Person, to: Person): number {
+export function naturalAffinity(from: Person, to: Person, config: Config): number {
   const { sociability } = from.traits;
   const { temper, generosity } = to.traits;
   const character = (sociability - 50) * 0.4 - (temper - 50) * 0.5 + (generosity - 50) * 0.3;
-  return Math.min(90, Math.max(-90, character + chemistry(from.id, to.id) * 40));
+  const { partnerBonus, familyBonus } = config.couples;
+  const closeness = (from.partner === to.id ? partnerBonus : 0) + (isCloseFamily(from, to) ? familyBonus : 0);
+  return Math.min(90, Math.max(-90, character + chemistry(from.id, to.id) * 40 + closeness));
 }
 
 /** Entre -1 y 1, siempre igual para la misma pareja y distinta en cada sentido. */

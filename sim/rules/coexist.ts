@@ -13,7 +13,7 @@ export const coexist: Rule = {
       for (const to of awake) {
         if (from === to || distanceBetween(world, from, to) > nearby) continue;
         const current = relationWith(from, to.id)?.affinity ?? 0;
-        changeAffinity(world, config, from, to, (naturalAffinity(from, to) - current) * familiarity, null);
+        changeAffinity(world, config, from, to, (naturalAffinity(from, to, config) - current) * familiarity, null);
       }
     }
   },

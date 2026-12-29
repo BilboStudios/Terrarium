@@ -8,6 +8,14 @@ export type EventType =
   | 'starving'
   /** Alguien muere. Su causa es el suceso que lo mató. */
   | 'death'
+  /** El cuerpo de alguien ya no aguanta más. */
+  | 'old-age'
+  /** Se forma o se rompe una pareja. */
+  | 'couple'
+  | 'separation'
+  | 'pregnancy'
+  /** Nace el primero, hijo de la segunda y del tercero. */
+  | 'birth'
   /** El primero echa al segundo de un arbusto en el que no hay comida para los dos. */
   | 'dispute'
   /** El primero da comida al segundo. */

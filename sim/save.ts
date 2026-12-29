@@ -24,6 +24,12 @@ const MIGRATIONS: readonly Migration[] = [
     const change = (person: SavedState) => ({ ...person, target: null, relations: [] });
     return { ...state, people: mapPeople(state, change), dead: mapPeople(state, change, 'dead') };
   },
+  // 6 → 7: hay parejas, hijos y vejez. De los que ya estaban no se conoce la familia.
+  (state) => {
+    const family = { mother: null, father: null, partner: null, pregnancy: null, carer: null };
+    const change = (person: SavedState) => ({ ...person, ...family });
+    return { ...state, people: mapPeople(state, change), dead: mapPeople(state, change, 'dead') };
+  },
 ];
 
 function mapPeople(

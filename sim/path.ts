@@ -5,6 +5,25 @@ const DIAGONAL = 14;
 /** Las prioridades llevan la casilla dentro, para que los empates se resuelvan siempre igual. */
 const CELL_LIMIT = 2 ** 20;
 
+// Memoria de trabajo que se reutiliza entre búsquedas, porque se hacen miles.
+// `seen` y `done` guardan el número de la búsqueda, así que no hay que vaciarlos.
+let costs = new Int32Array(0);
+let previous = new Int32Array(0);
+let seen = new Uint32Array(0);
+let done = new Uint32Array(0);
+let search = 0;
+
+function startSearch(cells: number): void {
+  if (seen.length < cells || search === 2 ** 32 - 1) {
+    costs = new Int32Array(cells);
+    previous = new Int32Array(cells);
+    seen = new Uint32Array(cells);
+    done = new Uint32Array(cells);
+    search = 0;
+  }
+  search++;
+}
+
 /**
  * Camino más corto entre dos casillas (A*), sin la de salida y con la de llegada.
  * Devuelve null si no se puede llegar.
@@ -20,17 +39,17 @@ export function findPath(map: WorldMap, from: number, to: number): number[] | nu
     const dy = Math.abs(Math.floor(cell / width) - toY);
     return STRAIGHT * Math.max(dx, dy) + (DIAGONAL - STRAIGHT) * Math.min(dx, dy);
   };
-  const costs = new Map([[from, 0]]);
-  const previous = new Map<number, number>();
-  const done = new Set<number>();
+  startSearch(width * height);
+  costs[from] = 0;
+  seen[from] = search;
   const queue = [estimate(from) * CELL_LIMIT + from];
 
   while (queue.length > 0) {
     const cell = popSmallest(queue) % CELL_LIMIT;
-    if (cell === to) return tracePath(previous, from, to);
-    if (done.has(cell)) continue;
-    done.add(cell);
-    const cost = costs.get(cell) ?? 0;
+    if (cell === to) return tracePath(from, to);
+    if (done[cell] === search) continue;
+    done[cell] = search;
+    const cost = costs[cell] as number;
     const x = cell % width;
     const y = Math.floor(cell / width);
     for (let dy = -1; dy <= 1; dy++) {
@@ -39,14 +58,15 @@ export function findPath(map: WorldMap, from: number, to: number): number[] | nu
         const nextY = y + dy;
         if ((dx === 0 && dy === 0) || nextX < 0 || nextX >= width || nextY < 0 || nextY >= height) continue;
         const next = nextY * width + nextX;
-        if (done.has(next) || !isWalkable(map, next)) continue;
+        if (done[next] === search || !isWalkable(map, next)) continue;
         const diagonal = dx !== 0 && dy !== 0;
         // En diagonal no se puede rozar una esquina de agua.
         if (diagonal && !(isWalkable(map, y * width + nextX) && isWalkable(map, nextY * width + x))) continue;
         const nextCost = cost + (diagonal ? DIAGONAL : STRAIGHT);
-        if (nextCost >= (costs.get(next) ?? Infinity)) continue;
-        costs.set(next, nextCost);
-        previous.set(next, cell);
+        if (seen[next] === search && nextCost >= (costs[next] as number)) continue;
+        seen[next] = search;
+        costs[next] = nextCost;
+        previous[next] = cell;
         push(queue, (nextCost + estimate(next)) * CELL_LIMIT + next);
       }
     }
@@ -54,9 +74,9 @@ export function findPath(map: WorldMap, from: number, to: number): number[] | nu
   return null;
 }
 
-function tracePath(previous: Map<number, number>, from: number, to: number): number[] {
+function tracePath(from: number, to: number): number[] {
   const path: number[] = [];
-  for (let cell = to; cell !== from; cell = previous.get(cell) as number) path.push(cell);
+  for (let cell = to; cell !== from; cell = previous[cell] as number) path.push(cell);
   return path.reverse();
 }
 

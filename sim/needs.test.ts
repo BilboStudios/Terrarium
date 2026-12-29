@@ -9,8 +9,8 @@ for (const seed of [1, 2, 3]) {
   test(`con comida suficiente nadie muere de hambre en 5 años (semilla ${seed})`, () => {
     const world = createWorld(seed, DEFAULT_CONFIG);
     advance(world, DEFAULT_CONFIG, 5 * STEPS_PER_YEAR);
-    assert.equal(world.people.length, 50);
-    assert.equal(world.dead.length, 0);
+    assert.ok(world.people.length >= 50);
+    assert.ok(world.dead.every((person) => person.starving === null));
   });
 }
 
@@ -37,7 +37,7 @@ test('quien encuentra comida a tiempo se salva', () => {
   const world = createWorld(1, config);
   for (const person of world.people) person.hunger = 100;
   advance(world, config, 3 * STEPS_PER_DAY);
-  assert.ok(world.events.some(({ type }) => type === 'starving'));
+  assert.ok(world.events.every(({ type }) => type !== 'death'));
   assert.equal(world.people.length, 50);
   assert.ok(world.people.every((person) => person.starving === null));
 });
