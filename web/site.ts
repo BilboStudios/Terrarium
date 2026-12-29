@@ -4,6 +4,8 @@ export const SITE_VERSION = 1;
 
 export interface Site {
   version: typeof SITE_VERSION;
+  /** Formato de los días. Si cambia, las páginas abiertas tienen que recargarse. */
+  recordingVersion: number;
   stepsPerDay: number;
   /** Días disponibles, ambos incluidos. El primero del mundo es el 0. */
   firstDay: number;

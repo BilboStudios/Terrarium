@@ -35,6 +35,7 @@ La acción [Directo](.github/workflows/directo.yml) se ejecuta cada hora: recupe
 - Los días por delante se rehacen en cada ejecución, así que un cambio en las reglas se nota en la siguiente. Puede cambiar también lo que iba del día en curso.
 - Las copias están en la release `mundo-en-directo`: todas las de los dos últimos días y una diaria durante un mes. Para volver a una anterior, borra las posteriores.
 - Si no encuentra el mundo guardado, se para en vez de empezar otro.
+- Cada habitante, vivo o muerto, tiene su ficha en `person-N.json`. Se abre tocándolo en el mapa o con la dirección de la web acabada en `#N`.
 
 `npm run directo` hace lo mismo en tu ordenador, en la carpeta `directo/`, y no publica nada.
 

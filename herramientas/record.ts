@@ -1,10 +1,11 @@
 import { DAYS_PER_YEAR, MINUTES_PER_STEP } from '../sim/clock.ts';
 import type { Config } from '../sim/config.ts';
-import { findEvent, type WorldEvent } from '../sim/events.ts';
+import type { WorldEvent } from '../sim/events.ts';
 import { isAdult, isInfant } from '../sim/family.ts';
 import { WATER } from '../sim/map.ts';
 import { ageInYears, type Person } from '../sim/person.ts';
 import { advance, type World } from '../sim/world.ts';
+import { peopleRefs, toNews } from './people.ts';
 import { type LifeStage, type NewsItem, type RecordedPerson, type Recording, RECORDING_VERSION } from '../web/recording.ts';
 
 export const NEWS_INTEREST = 40;
@@ -32,7 +33,7 @@ export function record(world: World, config: Config, steps: number): Recording {
   for (let frame = 0; frame <= steps; frame++) {
     if (frame > 0) advance(world, config, 1);
     for (const resident of world.people) {
-      const { id, sex, cell, activity } = resident;
+      const { id, sex, cell } = resident;
       let person = people.get(id);
       if (!person) {
         person = { id, sex, stage: lifeStage(resident, world, config), from: frame, cells: [], activities: [] };
@@ -40,7 +41,11 @@ export function record(world: World, config: Config, steps: number): Recording {
         recording.people.push(person);
       }
       person.cells.push(cell);
-      if (activity !== null && person.activities.at(-1)?.[1] !== activity) person.activities.push([frame, activity]);
+      const doing = whatDoing(resident);
+      const last = person.activities.at(-1);
+      if (last?.[1] !== doing.activity || last[2] !== doing.other) {
+        person.activities.push([frame, doing.activity, doing.other, doing.reasons]);
+      }
     }
     world.map.bushes.forEach((bush, i) => {
       if (bush.food === food[i]) return;
@@ -50,6 +55,17 @@ export function record(world: World, config: Config, steps: number): Recording {
   }
   recording.news = latestNews(world, startStep);
   return recording;
+}
+
+/** Qué hace alguien, con quién y qué pesó en su decisión. */
+function whatDoing({ activity, target, carer, decision }: Person) {
+  if (carer !== null) return { activity: 'carried', other: carer, reasons: {} };
+  const reasons: Record<string, number> = {};
+  if (decision && decision.chosen === activity) {
+    const chosen = decision.options.find(({ action }) => action === activity);
+    for (const [name, value] of Object.entries(chosen?.reasons ?? {})) reasons[name] = Math.round(value);
+  }
+  return { activity, other: target, reasons };
 }
 
 function lifeStage(person: Person, world: World, config: Config): LifeStage {
@@ -67,12 +83,6 @@ function latestNews(world: World, startStep: number): NewsItem[] {
     news.push(event);
     if (event.step <= startStep) earlier++;
   }
-  const sexOf = (id: number) => [...world.people, ...world.dead].find((person) => person.id === id)?.sex ?? 'female';
-  return news.reverse().map(({ step, type, people, cause }) => ({
-    step,
-    type,
-    cause: cause === null ? null : findEvent(world, cause).type,
-    // En la llegada están todos: con contarlos basta.
-    people: type === 'arrival' ? [] : people.map((id) => ({ id, sex: sexOf(id) })),
-  }));
+  const refs = peopleRefs(world);
+  return news.reverse().map((event) => toNews(world, event, refs));
 }

@@ -1,6 +1,6 @@
 // Formato de un día grabado. Lo escribe herramientas/record.ts y la vista solo lo reproduce.
 
-export const RECORDING_VERSION = 3;
+export const RECORDING_VERSION = 4;
 
 export interface Recording {
   version: typeof RECORDING_VERSION;
@@ -36,8 +36,8 @@ export interface RecordedPerson {
   from: number;
   /** Casilla en cada instante desde el primero. Si se acaba antes, ya no está. */
   cells: number[];
-  /** Cambios de actividad: instante y nombre. Por orden. */
-  activities: Array<[frame: number, activity: string]>;
+  /** Cambios de actividad, por orden: instante, nombre, con quién y qué pesó en la decisión. Sin nombre si está parado. */
+  activities: Array<[frame: number, activity: string | null, other: number | null, reasons: Record<string, number>]>;
 }
 
 export interface VisiblePerson {
@@ -74,12 +74,28 @@ export function peopleAt(recording: Recording, time: number): VisiblePerson[] {
     const dx = (next % width) - x;
     const dy = Math.floor(next / width) - y;
     const walking = next === cell ? 0 : dx < 0 ? -1 : 1;
-    visible.push({ id, sex, stage, x: x + dx * progress, y: y + dy * progress, walking, activity: activityAt(activities, frame) });
+    visible.push({ id, sex, stage, x: x + dx * progress, y: y + dy * progress, walking, activity: activityAt(activities, frame)?.[1] ?? null });
   }
   return visible;
 }
 
-function activityAt(activities: RecordedPerson['activities'], frame: number): string | null {
+export interface Doing {
+  activity: string | null;
+  /** Con quién, si es con alguien. */
+  other: number | null;
+  reasons: Record<string, number>;
+}
+
+/** Qué hace una persona en un instante. Null si no está en la grabación en ese momento. */
+export function doingAt(recording: Recording, id: number, time: number): Doing | null {
+  const frame = Math.floor(time);
+  const person = recording.people.find((candidate) => candidate.id === id);
+  if (person?.cells[frame - person.from] === undefined) return null;
+  const [, activity = null, other = null, reasons = {}] = activityAt(person.activities, frame) ?? [];
+  return { activity, other, reasons };
+}
+
+function activityAt(activities: RecordedPerson['activities'], frame: number): RecordedPerson['activities'][number] | null {
   // Búsqueda binaria del último cambio que ya ha ocurrido.
   let low = 0;
   let high = activities.length;
@@ -88,7 +104,7 @@ function activityAt(activities: RecordedPerson['activities'], frame: number): st
     if ((activities[middle]?.[0] ?? Infinity) <= frame) low = middle + 1;
     else high = middle;
   }
-  return activities[low - 1]?.[1] ?? null;
+  return activities[low - 1] ?? null;
 }
 
 /** Comida de cada arbusto en un instante. */

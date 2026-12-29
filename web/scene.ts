@@ -54,7 +54,14 @@ export class Scene {
   }
 
   /** Dibuja el instante `time`. `now` son los milisegundos reales, para las animaciones. */
-  draw(context: CanvasRenderingContext2D, view: Size, camera: Camera, time: number, now: number): void {
+  draw(
+    context: CanvasRenderingContext2D,
+    view: Size,
+    camera: Camera,
+    time: number,
+    now: number,
+    selected: number | null,
+  ): void {
     const { scale } = camera;
     const left = camera.x - view.width / scale / 2;
     const top = camera.y - view.height / scale / 2;
@@ -79,10 +86,9 @@ export class Scene {
       if (!visible(x, y)) return;
       items.push({ y: y + BUSH_SIZE / 2, draw: () => context.drawImage(bushSprite(this.#food[i] ?? 0), x, y) });
     });
-    for (const person of peopleAt(this.#recording, time)) {
-      // Un pequeño desvío fijo, para que no se tapen del todo si comparten casilla.
-      const x = person.x * TILE + TILE / 2 + ((person.id * 5) % 9) - 4;
-      const y = person.y * TILE + TILE - 2 - ((person.id * 7) % 6);
+    const people = peopleAt(this.#recording, time);
+    for (const person of people) {
+      const { x, y } = feetOf(person);
       if (!visible(x, y)) continue;
       items.push({ y, draw: () => drawPerson(context, person, x, y, time, now) });
     }
@@ -94,6 +100,32 @@ export class Scene {
     context.fillStyle = lightAt(clockAt(this.#recording, time).hour);
     context.fillRect(0, 0, view.width, view.height);
     context.globalCompositeOperation = 'source-over';
+
+    // La marca va encima de la luz, para que también se vea de noche.
+    const chosen = people.find(({ id }) => id === selected);
+    if (chosen) {
+      context.setTransform(scale, 0, 0, scale, -left * scale, -top * scale);
+      drawMarker(context, chosen, now);
+    }
+  }
+
+  /** Dónde está alguien, en píxeles del mundo y a media altura. Null si no se le ve en ese instante. */
+  locate(id: number, time: number): { x: number; y: number } | null {
+    const person = peopleAt(this.#recording, time).find((candidate) => candidate.id === id);
+    if (!person) return null;
+    const { x, y } = feetOf(person);
+    return { x, y: y - middleOf(person) };
+  }
+
+  /** La persona más cercana a un punto del mundo, si hay alguna a menos de `reach` píxeles. */
+  personAt(x: number, y: number, time: number, reach: number): number | null {
+    let nearest: { id: number; distance: number } | null = null;
+    for (const person of peopleAt(this.#recording, time)) {
+      const feet = feetOf(person);
+      const distance = Math.hypot(feet.x - x, feet.y - middleOf(person) - y);
+      if (distance <= reach && (!nearest || distance < nearest.distance)) nearest = { id: person.id, distance };
+    }
+    return nearest?.id ?? null;
   }
 
   #updateFood(time: number): void {
@@ -111,6 +143,30 @@ export class Scene {
       if (phase > 0.5 || !visible(x, y)) continue;
       const length = Math.round(Math.sin(phase * 2 * Math.PI) * 6);
       context.fillRect(x + 8 - length, y + 5 + (seed % 6), length * 2, 1);
+    }
+  }
+}
+
+/** Punto del suelo que pisa, en píxeles del mundo. */
+function feetOf({ id, x, y }: VisiblePerson): { x: number; y: number } {
+  // Un pequeño desvío fijo, para que no se tapen del todo si comparten casilla.
+  return { x: x * TILE + TILE / 2 + ((id * 5) % 9) - 4, y: y * TILE + TILE - 2 - ((id * 7) % 6) };
+}
+
+function middleOf(person: VisiblePerson): number {
+  return person.stage === 'infant' || person.activity === 'sleep' ? 6 : (PERSON_HEIGHT * sizeOf(person)) / 2;
+}
+
+/** Flecha que señala desde arriba a la persona elegida. */
+function drawMarker(context: CanvasRenderingContext2D, person: VisiblePerson, now: number): void {
+  const feet = feetOf(person);
+  const x = Math.round(feet.x);
+  const y = Math.round(feet.y - middleOf(person) * 2) - 8 - (Math.floor(now / 400) % 2);
+  for (const [color, grow] of [['#123c46', 1], ['#f4fbf6', 0]] as const) {
+    context.fillStyle = color;
+    for (let row = 0; row < 3; row++) {
+      const half = 3 - row;
+      context.fillRect(x - half - grow, y + row - grow, half * 2 + grow * 2, 1 + grow * 2);
     }
   }
 }
