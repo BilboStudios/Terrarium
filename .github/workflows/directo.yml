@@ -1,0 +1,56 @@
+name: Directo
+
+# Avanza el mundo hasta la hora actual y publica la web.
+on:
+  schedule:
+    # Cada hora, lejos de la hora en punto, que es cuando GitHub más se retrasa.
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+# De una en una: dos a la vez continuarían el mismo mundo por separado.
+concurrency:
+  group: directo
+  cancel-in-progress: false
+
+jobs:
+  avanzar:
+    # Con el repositorio privado no se puede publicar gratis y gastaría minutos.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - run: npm ci
+      - run: node herramientas/backups.ts traer
+      - run: npm run directo
+      - run: node herramientas/backups.ts guardar
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
+        with:
+          path: directo/web
+
+  publicar:
+    needs: avanzar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - id: publicar
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5

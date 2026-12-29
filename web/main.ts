@@ -1,11 +1,16 @@
 import { type Camera, clampCamera, panCamera, type Size, zoomCamera } from './camera.ts';
-import { clockAt, parseRecording, peopleAt, type Recording } from './recording.ts';
+import { Days, fetchJson, locate } from './days.ts';
+import { describe } from './news.ts';
+import { clockAt, clockAtStep, peopleAt, type Recording } from './recording.ts';
 import { Scene } from './scene.ts';
+import { lastVisibleStep, parseSite, type Site } from './site.ts';
 import { TILE } from './sprites.ts';
 
 /** Instantes grabados por segundo a velocidad 1. */
 const FRAMES_PER_SECOND = 2.5;
 const MAX_PIXEL_RATIO = 2;
+const SITE_REFRESH_MS = 5 * 60 * 1000;
+const NEWS_SHOWN = 8;
 
 function element<T extends HTMLElement>(id: string, type: new () => T): T {
   const found = document.getElementById(id);
@@ -13,7 +18,7 @@ function element<T extends HTMLElement>(id: string, type: new () => T): T {
   return found;
 }
 
-function start(recording: Recording): void {
+function start(initialSite: Site, days: Days, firstRecording: Recording, firstStep: number): void {
   const canvas = element('map', HTMLCanvasElement);
   const context = canvas.getContext('2d', { alpha: false });
   if (!context) throw new Error('Este navegador no puede dibujar el mapa');
@@ -22,16 +27,24 @@ function start(recording: Recording): void {
   const date = element('date', HTMLElement);
   const hour = element('hour', HTMLElement);
   const population = element('population', HTMLElement);
+  const liveButton = element('live', HTMLButtonElement);
+  const speeds = element('speeds', HTMLFieldSetElement);
+  const newsList = element('news', HTMLElement);
 
+  let site = initialSite;
+  let recording = firstRecording;
   const scene = new Scene(recording);
-  const lastFrame = recording.frames - 1;
-  timeline.max = String(lastFrame);
-  let time = 0;
+  /** Paso del mundo que se está viendo, con decimales. */
+  let step = firstStep;
+  /** Instante equivalente dentro del día cargado. */
+  let time = locate(site, step).time;
+  /** Pegado al momento actual, a velocidad real. */
+  let live = site.live !== null;
   let speed = 1;
   let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   let view: Size = { width: 1, height: 1 };
   let ratio = 1;
-  let camera: Camera = { ...centreOf(recording), scale: 0 };
+  let camera: Camera = { ...centreOf(recording, time), scale: 0 };
 
   // Encuadre
 
@@ -55,11 +68,43 @@ function start(recording: Recording): void {
 
   // Reproducción
 
+  const newest = () => lastVisibleStep(site, Date.now());
+  const oldest = () => site.firstDay * site.stepsPerDay;
+
   function setPlaying(value: boolean): void {
-    if (value && time >= lastFrame) time = 0;
+    if (value && !site.live && step >= newest()) step = oldest();
+    if (!value) setLive(false);
     playing = value;
     playButton.dataset['state'] = playing ? 'playing' : 'paused';
     playButton.setAttribute('aria-label', playing ? 'Pausar' : 'Reproducir');
+  }
+
+  function setLive(value: boolean): void {
+    live = value && site.live !== null;
+    liveButton.setAttribute('aria-pressed', String(live));
+    // En directo el tiempo pasa a su ritmo.
+    speeds.disabled = live;
+  }
+
+  function moveTime(elapsed: number): void {
+    const limit = newest();
+    let next = step;
+    if (live) next = limit;
+    else if (playing) next = step + elapsed * FRAMES_PER_SECOND * speed;
+    next = Math.max(oldest(), Math.min(next, limit));
+    const target = locate(site, next);
+    const loaded = days.get(target.day);
+    // Mientras se descarga el día se queda en el último instante que tiene.
+    if (!loaded) return;
+    recording = loaded;
+    scene.show(recording);
+    step = next;
+    time = target.time;
+    if (target.day < site.lastDay && target.time > site.stepsPerDay / 2) days.get(target.day + 1);
+    if (playing && !live && step >= limit) {
+      if (site.live) setLive(true);
+      else setPlaying(false);
+    }
   }
 
   function peopleText(): string {
@@ -79,20 +124,38 @@ function start(recording: Recording): void {
       [population, peopleText()],
     ];
     for (const [target, text] of texts) if (target.textContent !== text) target.textContent = text;
-    timeline.value = String(Math.floor(time));
+    timeline.min = String(oldest());
+    timeline.max = String(Math.floor(newest()));
+    timeline.value = String(Math.floor(step));
     timeline.setAttribute('aria-valuetext', `${date.textContent}, ${hour.textContent}`);
+  }
+
+  let shownNews = '';
+  function updateNews(): void {
+    const items = recording.news.filter((item) => item.step <= step && describe(item) !== null).slice(-NEWS_SHOWN);
+    const key = items.map((item) => `${item.step}${item.type}${item.people[0]?.id}`).join();
+    if (key === shownNews) return;
+    shownNews = key;
+    newsList.replaceChildren(
+      ...items.reverse().map((item) => {
+        const { year, day } = clockAtStep(recording, item.step);
+        const row = document.createElement('li');
+        const when = document.createElement('small');
+        when.textContent = `Año ${year}, día ${day}`;
+        row.append(when, describe(item) ?? '');
+        return row;
+      }),
+    );
   }
 
   let previous = performance.now();
   function tick(now: number): void {
     const elapsed = Math.min(now - previous, 100) / 1000;
     previous = now;
-    if (playing) {
-      time = Math.min(time + elapsed * FRAMES_PER_SECOND * speed, lastFrame);
-      if (time >= lastFrame) setPlaying(false);
-    }
+    moveTime(elapsed);
     scene.draw(context as CanvasRenderingContext2D, view, camera, time, now);
     updatePanel();
+    updateNews();
     requestAnimationFrame(tick);
   }
 
@@ -100,8 +163,23 @@ function start(recording: Recording): void {
 
   playButton.addEventListener('click', () => setPlaying(!playing));
   timeline.addEventListener('input', () => {
-    time = Number(timeline.value);
+    setLive(false);
+    step = Number(timeline.value);
   });
+  liveButton.hidden = site.live === null;
+  liveButton.addEventListener('click', () => {
+    setPlaying(true);
+    setLive(true);
+  });
+  if (site.live) {
+    setInterval(async () => {
+      try {
+        site = parseSite(await fetchJson('site.json', ''));
+      } catch {
+        // Se sigue con lo que hay y se vuelve a probar luego.
+      }
+    }, SITE_REFRESH_MS);
+  }
   for (const radio of document.querySelectorAll<HTMLInputElement>('input[name="speed"]')) {
     radio.addEventListener('change', () => {
       speed = Number(radio.value);
@@ -163,23 +241,25 @@ function start(recording: Recording): void {
 
   new ResizeObserver(resize).observe(canvas);
   resize();
-  setPlaying(playing);
+  setLive(live);
+  setPlaying(playing || live);
   document.body.dataset['ready'] = '';
   requestAnimationFrame(tick);
 }
 
-/** Centro del grupo al empezar, en píxeles del mundo. */
-function centreOf(recording: Recording): { x: number; y: number } {
-  const people = peopleAt(recording, 0);
+/** Centro de los habitantes, en píxeles del mundo. */
+function centreOf(recording: Recording, time: number): { x: number; y: number } {
+  const people = peopleAt(recording, time);
   const average = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / Math.max(1, values.length);
   if (people.length === 0) return { x: (recording.map.width * TILE) / 2, y: (recording.map.height * TILE) / 2 };
   return { x: average(people.map(({ x }) => x)) * TILE, y: average(people.map(({ y }) => y)) * TILE };
 }
 
 try {
-  const response = await fetch('./recording.json');
-  if (!response.ok) throw new Error('No se ha encontrado la grabación');
-  start(parseRecording(await response.json()));
+  const site = parseSite(await fetchJson('site.json', 'No se ha encontrado el mundo'));
+  const days = new Days();
+  const step = site.live ? lastVisibleStep(site, Date.now()) : site.startStep;
+  start(site, days, await days.load(locate(site, step).day), step);
 } catch (error) {
   element('message', HTMLElement).textContent = `No se puede mostrar el mundo. ${(error as Error).message}.`;
 }
