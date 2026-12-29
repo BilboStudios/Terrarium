@@ -62,6 +62,13 @@ function start(recording: Recording): void {
     playButton.setAttribute('aria-label', playing ? 'Pausar' : 'Reproducir');
   }
 
+  function peopleText(): string {
+    const people = peopleAt(recording, Math.floor(time));
+    const asleep = people.filter(({ activity }) => activity === 'sleep').length;
+    const total = `${people.length} ${people.length === 1 ? 'habitante' : 'habitantes'}`;
+    return asleep > 0 ? `${total}, ${asleep} durmiendo` : total;
+  }
+
   function updatePanel(): void {
     const clock = clockAt(recording, time);
     const minutes = Math.floor((clock.hour * 60) / 10) * 10;
@@ -69,7 +76,7 @@ function start(recording: Recording): void {
     const texts: Array<[HTMLElement, string]> = [
       [date, `Año ${clock.year}, día ${clock.day}`],
       [hour, `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`],
-      [population, `${peopleAt(recording, Math.floor(time)).length} habitantes`],
+      [population, peopleText()],
     ];
     for (const [target, text] of texts) if (target.textContent !== text) target.textContent = text;
     timeline.value = String(Math.floor(time));

@@ -96,7 +96,7 @@ export function bushSprite(food: number): HTMLCanvasElement {
         return light < 13 ? 'l' : light < 21 ? 'm' : 'd';
       }).join(''),
     );
-    sprite = paint(rows, berries > 0 ? { l: '#4f9a4a', m: '#37793f', d: '#285c38' } : { l: '#87914d', m: '#6c763f', d: '#545d35' });
+    sprite = paint(rows, berries > 0 ? { l: '#4f9a4a', m: '#37793f', d: '#285c38' } : { l: '#86a862', m: '#6b8c52', d: '#527044' });
     const context = sprite.getContext('2d');
     for (const [x, y] of BERRIES.slice(0, berries)) {
       if (!context) break;

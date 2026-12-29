@@ -1,5 +1,5 @@
 import type { Camera, Size } from './camera.ts';
-import { clockAt, foodAt, peopleAt, type Recording } from './recording.ts';
+import { clockAt, foodAt, peopleAt, type Recording, type VisiblePerson } from './recording.ts';
 import { BUSH_SIZE, bushSprite, PERSON_HEIGHT, PERSON_WIDTH, personSprite, TILE } from './sprites.ts';
 import { paintTerrain } from './terrain.ts';
 
@@ -70,7 +70,7 @@ export class Scene {
       const x = (cell % width) * TILE;
       const y = Math.floor(cell / width) * TILE;
       if (!visible(x, y)) return;
-      items.push({ y: y + BUSH_SIZE - 4, draw: () => context.drawImage(bushSprite(this.#food[i] ?? 0), x, y) });
+      items.push({ y: y + BUSH_SIZE / 2, draw: () => context.drawImage(bushSprite(this.#food[i] ?? 0), x, y) });
     });
     for (const person of peopleAt(this.#recording, time)) {
       // Un pequeño desvío fijo, para que no se tapen del todo si comparten casilla.
@@ -110,11 +110,15 @@ export class Scene {
 
 function drawPerson(
   context: CanvasRenderingContext2D,
-  person: { id: number; sex: 'female' | 'male'; walking: -1 | 0 | 1 },
+  person: VisiblePerson,
   x: number,
   y: number,
   now: number,
 ): void {
+  if (person.activity === 'sleep' && person.walking === 0) {
+    drawSleeper(context, person, x, y, now);
+    return;
+  }
   const stride = Math.floor(now / 160 + person.id) % 4;
   const step = person.walking === 0 ? 0 : [1, 0, 2, 0][stride] ?? 0;
   const bounce = person.walking !== 0 && step === 0 ? 1 : 0;
@@ -122,4 +126,29 @@ function drawPerson(
   context.fillRect(x - 4, y - 1, 8, 2);
   context.fillRect(x - 3, y - 2, 6, 4);
   context.drawImage(personSprite(person.id, person.sex, step), x - PERSON_WIDTH / 2, y - PERSON_HEIGHT + 1 - bounce);
+  if (person.activity === 'eat' && person.walking === 0) {
+    // Se lleva una baya a la boca.
+    const lift = Math.floor(now / 300 + person.id) % 2 === 0 ? 0 : 3;
+    context.fillStyle = '#d63a55';
+    context.fillRect(x + 2, y - 5 - lift, 2, 2);
+  }
+}
+
+/** Tumbado, con una zeta que sube. */
+function drawSleeper(context: CanvasRenderingContext2D, person: VisiblePerson, x: number, y: number, now: number): void {
+  context.fillStyle = 'rgb(30 40 30 / 0.28)';
+  context.fillRect(x - 7, y - 2, 14, 3);
+  context.save();
+  context.translate(x, y - 4);
+  context.rotate(-Math.PI / 2);
+  context.drawImage(personSprite(person.id, person.sex, 0), -PERSON_WIDTH / 2, -PERSON_HEIGHT / 2);
+  context.restore();
+  const phase = (now / 2400 + person.id * 0.37) % 1;
+  const left = Math.round(x - 5 + phase * 3);
+  const top = Math.round(y - 12 - phase * 8);
+  context.fillStyle = `rgb(255 255 255 / ${(1 - phase).toFixed(2)})`;
+  context.fillRect(left, top, 4, 1);
+  context.fillRect(left + 2, top + 1, 1, 1);
+  context.fillRect(left + 1, top + 2, 1, 1);
+  context.fillRect(left, top + 3, 4, 1);
 }

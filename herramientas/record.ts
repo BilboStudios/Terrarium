@@ -21,14 +21,15 @@ export function record(world: World, config: Config, steps: number): Recording {
   const food = bushes.map((bush) => bush.food);
   for (let frame = 0; frame <= steps; frame++) {
     if (frame > 0) advance(world, config, 1);
-    for (const { id, sex, cell } of world.people) {
+    for (const { id, sex, cell, activity } of world.people) {
       let person = people.get(id);
       if (!person) {
-        person = { id, sex, from: frame, cells: [] };
+        person = { id, sex, from: frame, cells: [], activities: [] };
         people.set(id, person);
         recording.people.push(person);
       }
       person.cells.push(cell);
+      if (activity !== null && person.activities.at(-1)?.[1] !== activity) person.activities.push([frame, activity]);
     }
     world.map.bushes.forEach((bush, i) => {
       if (bush.food === food[i]) return;
