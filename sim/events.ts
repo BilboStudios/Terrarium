@@ -7,7 +7,16 @@ export type EventType =
   /** Alguien lleva tanto sin comer que su vida corre peligro. */
   | 'starving'
   /** Alguien muere. Su causa es el suceso que lo mató. */
-  | 'death';
+  | 'death'
+  /** El primero echa al segundo de un arbusto en el que no hay comida para los dos. */
+  | 'dispute'
+  /** El primero da comida al segundo. */
+  | 'shared-food'
+  /** El primero empieza a considerar amigo o enemigo al segundo, o deja de hacerlo. */
+  | 'friendship'
+  | 'enmity'
+  | 'falling-out'
+  | 'reconciliation';
 
 export interface WorldEvent {
   id: number;

@@ -55,6 +55,34 @@ export interface Config {
     nightBonus: number;
     recoveryPerStep: number;
   };
+  relations: {
+    /** Afinidad a la que empieza y a la que se acaba una amistad. Las enemistades usan las mismas en negativo. */
+    bondStart: number;
+    bondEnd: number;
+    /** Casillas a las que dos personas conviven. */
+    nearby: number;
+    /** Parte del camino hacia su afinidad natural que recorren en cada hora de trato. */
+    familiarity: number;
+  };
+  dispute: { anger: number };
+  shareFood: {
+    radius: number;
+    minHunger: number;
+    maxOwnHunger: number;
+    generosityWeight: number;
+    affinityWeight: number;
+    hungerWeight: number;
+    /** Afinidad que gana quien recibe. */
+    gratitude: number;
+  };
+  seekCompany: {
+    score: number;
+    sociabilityWeight: number;
+    affinityWeight: number;
+    minAffinity: number;
+    radius: number;
+    endChance: number;
+  };
   rest: { score: number; endChance: number };
   stroll: { score: number; courageWeight: number; radius: number };
 }
@@ -91,6 +119,25 @@ export const DEFAULT_CONFIG: Config = {
     minTirednessByDay: 95,
     nightBonus: 20,
     recoveryPerStep: 1.8,
+  },
+  relations: { bondStart: 60, bondEnd: 35, nearby: 2, familiarity: 0.05 },
+  dispute: { anger: 9 },
+  shareFood: {
+    radius: 3,
+    minHunger: 40,
+    maxOwnHunger: 50,
+    generosityWeight: 0.3,
+    affinityWeight: 0.4,
+    hungerWeight: 0.2,
+    gratitude: 10,
+  },
+  seekCompany: {
+    score: 10,
+    sociabilityWeight: 0.2,
+    affinityWeight: 0.1,
+    minAffinity: -10,
+    radius: 12,
+    endChance: 0.1,
   },
   rest: { score: 22, endChance: 0.1 },
   stroll: { score: 15, courageWeight: 0.15, radius: 10 },

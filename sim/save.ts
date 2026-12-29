@@ -19,10 +19,19 @@ const MIGRATIONS: readonly Migration[] = [
     people: mapPeople(state, (person) => ({ ...person, hunger: 0, tiredness: 0, starving: null })),
     dead: [],
   }),
+  // 5 → 6: se caen bien o mal. Nadie conoce a nadie todavía.
+  (state) => {
+    const change = (person: SavedState) => ({ ...person, target: null, relations: [] });
+    return { ...state, people: mapPeople(state, change), dead: mapPeople(state, change, 'dead') };
+  },
 ];
 
-function mapPeople(state: SavedState, change: (person: SavedState) => SavedState): SavedState[] {
-  return (state['people'] as SavedState[]).map(change);
+function mapPeople(
+  state: SavedState,
+  change: (person: SavedState) => SavedState,
+  list: 'people' | 'dead' = 'people',
+): SavedState[] {
+  return (state[list] as SavedState[]).map(change);
 }
 
 export function serializeWorld(world: World): string {
