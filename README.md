@@ -19,7 +19,17 @@ npm run comprobar
 
 `npm run tarea` reserva la siguiente tarea libre y crea su rama. Acepta `-- --nivel facil` y `-- --tipo logica`.
 
-Node ejecuta TypeScript directamente, así que no hay paso de compilación. Los imports llevan la extensión `.ts`.
+## Ver el mundo
+
+```
+npm run vista
+```
+
+Simula cinco días, genera la página en `dist/` y la sirve en `http://localhost:8080`. Acepta `-- --semilla 7`, `--dias 10` y `--habitantes 200`.
+
+## Cómo está montado
+
+Node ejecuta TypeScript directamente, así que solo se compila la página. Los imports llevan la extensión `.ts`.
 
 ## Carpetas
 

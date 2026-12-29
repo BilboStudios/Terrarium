@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { clampCamera, panCamera, zoomCamera } from './camera.ts';
+import { clockAt, foodAt, parseRecording, peopleAt, type Recording } from './recording.ts';
+
+const recording: Recording = {
+  version: 1,
+  startStep: 144 * 24 + 144 + 87,
+  frames: 4,
+  time: { minutesPerStep: 10, daysPerYear: 24 },
+  map: { width: 4, height: 2, water: '~', terrain: '........' },
+  bushes: [{ cell: 0, food: 3 }, { cell: 5, food: 1 }],
+  bushChanges: [[1, 0, 2], [3, 1, 0]],
+  people: [
+    { id: 1, sex: 'female', from: 0, cells: [0, 5, 5, 4] },
+    { id: 2, sex: 'male', from: 2, cells: [3] },
+  ],
+};
+
+test('coloca a los habitantes entre dos instantes', () => {
+  assert.deepEqual(peopleAt(recording, 0.5), [{ id: 1, sex: 'female', x: 0.5, y: 0.5, walking: 1 }]);
+  assert.deepEqual(peopleAt(recording, 2.5).map(({ id, x, walking }) => [id, x, walking]), [[1, 0.5, -1], [2, 3, 0]]);
+  assert.deepEqual(peopleAt(recording, 3).map(({ id }) => id), [1], 'quien se acaba deja de verse');
+});
+
+test('sabe la comida y la fecha de cada instante', () => {
+  assert.deepEqual(foodAt(recording, 0), [3, 1]);
+  assert.deepEqual(foodAt(recording, 1), [2, 1]);
+  assert.deepEqual(foodAt(recording, 3), [2, 0]);
+  assert.deepEqual(clockAt(recording, 0), { year: 2, day: 2, hour: 14.5 });
+});
+
+test('rechaza grabaciones de otra versión', () => {
+  assert.throws(() => parseRecording({ version: 2 }));
+  assert.throws(() => parseRecording(null));
+});
+
+test('la cámara no enseña nada fuera del mapa', () => {
+  const view = { width: 400, height: 800 };
+  const world = { width: 1000, height: 500 };
+  const far = clampCamera({ x: -50, y: 9999, scale: 0.01 }, view, world);
+  assert.equal(far.scale, 1.6);
+  assert.deepEqual([far.x, far.y], [125, 250]);
+  assert.equal(panCamera(far, view, world, -160, 0).x, 225);
+});
+
+test('el zoom deja quieto el punto señalado', () => {
+  const view = { width: 400, height: 400 };
+  const world = { width: 2000, height: 2000 };
+  const camera = { x: 1000, y: 1000, scale: 2 };
+  const point = { x: 300, y: 120 };
+  const zoomed = zoomCamera(camera, view, world, 2, point);
+  const worldPoint = (c: typeof camera) => [c.x + (point.x - 200) / c.scale, c.y + (point.y - 200) / c.scale];
+  assert.equal(zoomed.scale, 4);
+  assert.deepEqual(worldPoint(zoomed), worldPoint(camera));
+});

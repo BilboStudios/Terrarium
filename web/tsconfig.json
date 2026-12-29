@@ -1,6 +1,13 @@
 {
+  // `npm run vista` lo usa también para generar el JavaScript de la página.
   "extends": "../tsconfig.base.json",
-  "compilerOptions": { "lib": ["es2024", "dom", "dom.iterable"], "types": [] },
+  "compilerOptions": {
+    "target": "es2022",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "types": [],
+    "rootDir": ".",
+    "rewriteRelativeImportExtensions": true
+  },
   "include": ["**/*.ts"],
   "exclude": ["**/*.test.ts"]
 }
