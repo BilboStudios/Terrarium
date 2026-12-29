@@ -5,9 +5,9 @@ import { createServer } from 'node:http';
 import { extname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { execFileSync } from 'node:child_process';
-import { STEPS_PER_DAY } from '../sim/clock.ts';
+import { STEPS_PER_DAY, STEPS_PER_HOUR } from '../sim/clock.ts';
 import { DEFAULT_CONFIG } from '../sim/config.ts';
-import { createWorld } from '../sim/world.ts';
+import { advance, createWorld } from '../sim/world.ts';
 import { record } from './record.ts';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -36,7 +36,10 @@ function wholeNumber(name: 'semilla' | 'dias' | 'habitantes' | 'puerto'): number
 }
 
 const config = { ...DEFAULT_CONFIG, settlers: { ...DEFAULT_CONFIG.settlers, count: wholeNumber('habitantes') } };
-const recording = record(createWorld(wholeNumber('semilla'), config), config, wholeNumber('dias') * STEPS_PER_DAY);
+const world = createWorld(wholeNumber('semilla'), config);
+// El mundo empieza a medianoche: se graba desde las 8 para que lo primero que se vea sea de día.
+advance(world, config, 8 * STEPS_PER_HOUR);
+const recording = record(world, config, wholeNumber('dias') * STEPS_PER_DAY);
 
 rmSync(DIST, { recursive: true, force: true });
 mkdirSync(DIST);
