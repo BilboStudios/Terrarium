@@ -7,7 +7,7 @@ import { ageInYears, type Person } from '../sim/person.ts';
 import { advance, type World } from '../sim/world.ts';
 import { type LifeStage, type NewsItem, type RecordedPerson, type Recording, RECORDING_VERSION } from '../web/recording.ts';
 
-const NEWS_INTEREST = 40;
+export const NEWS_INTEREST = 40;
 /** Sucesos anteriores a la grabación que la acompañan, para no empezar sin contar nada. */
 const EARLIER_NEWS = 8;
 const ELDER_AGE = 60;

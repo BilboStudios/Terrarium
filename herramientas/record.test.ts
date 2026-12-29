@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { STEPS_PER_YEAR } from '../sim/clock.ts';
 import { DEFAULT_CONFIG } from '../sim/config.ts';
 import { advance, createWorld } from '../sim/world.ts';
+import { PHRASES } from '../web/news.ts';
 import { foodAt, peopleAt } from '../web/recording.ts';
-import { record } from './record.ts';
+import { NEWS_INTEREST, record } from './record.ts';
 
 test('la grabación reproduce lo mismo que la simulación', () => {
   const recorded = createWorld(3, DEFAULT_CONFIG);
@@ -19,4 +21,12 @@ test('la grabación reproduce lo mismo que la simulación', () => {
     );
     assert.deepEqual(foodAt(recording, frame), world.map.bushes.map((bush) => bush.food));
   }
+});
+
+test('todo suceso destacado tiene su frase en los dos idiomas', () => {
+  const world = createWorld(1, DEFAULT_CONFIG);
+  advance(world, DEFAULT_CONFIG, 8 * STEPS_PER_YEAR);
+  const types = new Set(world.events.filter(({ interest }) => interest >= NEWS_INTEREST).map(({ type }) => type));
+  assert.ok(types.size > 4);
+  for (const type of types) for (const phrases of Object.values(PHRASES)) assert.ok(phrases[type], type);
 });
