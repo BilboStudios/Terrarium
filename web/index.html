@@ -16,6 +16,11 @@
   <h1>Una sociedad en miniatura</h1>
   <p><span id="date"></span> <strong id="hour"></strong></p>
   <p id="population"></p>
+  <button id="live" type="button" aria-pressed="false" hidden>En directo</button>
+  <details id="news-box">
+    <summary>Últimos sucesos</summary>
+    <ul id="news"></ul>
+  </details>
 </header>
 
 <div class="zoom">
@@ -28,8 +33,8 @@
     <svg class="to-play" viewBox="0 0 12 12"><path d="M3 1h2v1h2v1h1v1h2v1h1v2h-1v1H8v1H7v1H5v1H3z"/></svg>
     <svg class="to-pause" viewBox="0 0 12 12"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>
   </button>
-  <input id="timeline" type="range" min="0" max="1" value="0" step="1" aria-label="Momento de la grabación">
-  <fieldset>
+  <input id="timeline" type="range" min="0" max="1" value="0" step="1" aria-label="Momento del mundo">
+  <fieldset id="speeds">
     <legend>Velocidad</legend>
     <label><input id="speed-1" type="radio" name="speed" value="1" checked><span>×1</span></label>
     <label><input id="speed-4" type="radio" name="speed" value="4"><span>×4</span></label>

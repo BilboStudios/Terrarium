@@ -1,6 +1,6 @@
 import type { Camera, Size } from './camera.ts';
 import { clockAt, foodAt, peopleAt, type Recording, type VisiblePerson } from './recording.ts';
-import { BUSH_SIZE, bushSprite, PERSON_HEIGHT, PERSON_WIDTH, personSprite, TILE } from './sprites.ts';
+import { BUSH_SIZE, bushSprite, infantSprite, PERSON_HEIGHT, PERSON_WIDTH, personSprite, TILE } from './sprites.ts';
 import { paintTerrain } from './terrain.ts';
 
 /** Luz de cada hora: color que se multiplica sobre la escena. Entre horas se mezcla. */
@@ -27,7 +27,7 @@ export function lightAt(hour: number): string {
 
 export class Scene {
   readonly world: Size;
-  readonly #recording: Recording;
+  #recording: Recording;
   readonly #terrain: HTMLCanvasElement;
   /** Casillas de agua con destellos y su número, que decide cuándo brillan. */
   readonly #ripples: Array<{ x: number; y: number; seed: number }> = [];
@@ -44,6 +44,13 @@ export class Scene {
       this.#ripples.push({ x: (cell % width) * TILE, y: Math.floor(cell / width) * TILE, seed });
     }
     this.world = { width: this.#terrain.width, height: this.#terrain.height };
+  }
+
+  /** Cambia a otro día del mismo mundo. */
+  show(recording: Recording): void {
+    if (recording === this.#recording) return;
+    this.#recording = recording;
+    this.#foodFrame = -1;
   }
 
   /** Dibuja el instante `time`. `now` son los milisegundos reales, para las animaciones. */
@@ -77,7 +84,7 @@ export class Scene {
       const x = person.x * TILE + TILE / 2 + ((person.id * 5) % 9) - 4;
       const y = person.y * TILE + TILE - 2 - ((person.id * 7) % 6);
       if (!visible(x, y)) continue;
-      items.push({ y, draw: () => drawPerson(context, person, x, y, now) });
+      items.push({ y, draw: () => drawPerson(context, person, x, y, time, now) });
     }
     items.sort((a, b) => a.y - b.y);
     for (const item of items) item.draw();
@@ -113,25 +120,45 @@ function drawPerson(
   person: VisiblePerson,
   x: number,
   y: number,
+  time: number,
   now: number,
 ): void {
+  if (person.stage === 'infant') {
+    drawInfant(context, person, x, y);
+    return;
+  }
   if (person.activity === 'sleep' && person.walking === 0) {
     drawSleeper(context, person, x, y, now);
     return;
   }
-  const stride = Math.floor(now / 160 + person.id) % 4;
+  // El paso va con el avance real: en directo caminan despacio y al acelerar, deprisa.
+  const stride = Math.floor(time * 3 + person.id) % 4;
   const step = person.walking === 0 ? 0 : [1, 0, 2, 0][stride] ?? 0;
-  const bounce = person.walking !== 0 && step === 0 ? 1 : 0;
+  const breath = Math.floor(now / 900 + person.id * 0.37) % 2;
+  const bounce = person.walking === 0 ? breath : step === 0 ? 1 : 0;
   context.fillStyle = 'rgb(30 40 30 / 0.28)';
   context.fillRect(x - 4, y - 1, 8, 2);
   context.fillRect(x - 3, y - 2, 6, 4);
-  context.drawImage(personSprite(person.id, person.sex, step), x - PERSON_WIDTH / 2, y - PERSON_HEIGHT + 1 - bounce);
+  const size = sizeOf(person);
+  const width = PERSON_WIDTH * size;
+  const height = PERSON_HEIGHT * size;
+  const sprite = personSprite(person.id, person.sex, step, person.stage === 'elder');
+  context.drawImage(sprite, x - width / 2, y - height + 1 - bounce, width, height);
   if (person.activity === 'eat' && person.walking === 0) {
     // Se lleva una baya a la boca.
     const lift = Math.floor(now / 300 + person.id) % 2 === 0 ? 0 : 3;
     context.fillStyle = '#d63a55';
     context.fillRect(x + 2, y - 5 - lift, 2, 2);
   }
+}
+
+function sizeOf(person: VisiblePerson): number {
+  return person.stage === 'child' ? 0.72 : 1;
+}
+
+/** Un bebé envuelto, a la altura de los brazos de quien lo lleva. */
+function drawInfant(context: CanvasRenderingContext2D, person: VisiblePerson, x: number, y: number): void {
+  context.drawImage(infantSprite(person.id), Math.round(x) - 3, Math.round(y) - 9);
 }
 
 /** Tumbado, con una zeta que sube. */
@@ -141,7 +168,10 @@ function drawSleeper(context: CanvasRenderingContext2D, person: VisiblePerson, x
   context.save();
   context.translate(x, y - 4);
   context.rotate(-Math.PI / 2);
-  context.drawImage(personSprite(person.id, person.sex, 0), -PERSON_WIDTH / 2, -PERSON_HEIGHT / 2);
+  const width = PERSON_WIDTH * sizeOf(person);
+  const height = PERSON_HEIGHT * sizeOf(person);
+  const sprite = personSprite(person.id, person.sex, 0, person.stage === 'elder');
+  context.drawImage(sprite, -width / 2, -height / 2, width, height);
   context.restore();
   const phase = (now / 2400 + person.id * 0.37) % 1;
   const left = Math.round(x - 5 + phase * 3);

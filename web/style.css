@@ -21,7 +21,7 @@ body {
 [data-ready] #message, body:not([data-ready]) :is(header, footer, .zoom) { display: none; }
 
 header, footer, .zoom button { background: var(--lake); }
-header { position: fixed; top: 12px; left: 12px; padding: 10px 14px 12px; pointer-events: none; }
+header { position: fixed; top: 12px; left: 12px; padding: 10px 14px 12px; width: 270px; max-width: calc(100% - 24px); }
 h1 { margin: 0 0 4px; font: 600 20px/1.1 'Pixelify Sans', ui-monospace, monospace; }
 header p { margin: 0; }
 #hour { font-weight: 400; margin-inline-start: 6px; }
@@ -31,6 +31,14 @@ svg { width: 24px; height: 24px; fill: currentColor; grid-area: 1 / 1; }
 .zoom { position: fixed; right: 12px; bottom: 92px; display: grid; gap: 4px; }
 button:hover, label:hover span { background: var(--lake-light); }
 
+#live { width: auto; height: 44px; margin-top: 8px; padding: 0 12px; background: var(--lake-light); font: inherit; display: flex; align-items: center; gap: 8px; }
+#live[hidden] { display: none; }
+#live::before { content: ''; width: 10px; height: 10px; background: currentColor; }
+#live[aria-pressed='true'] { background: var(--berry); }
+summary { margin-top: 4px; padding: 10px 0; cursor: pointer; }
+#news { margin: 0; padding: 0; list-style: none; max-height: min(44vh, 420px); overflow-y: auto; display: grid; gap: 8px; }
+#news small { display: block; font-size: 18px; color: #a9cfd0; }
+
 footer { position: fixed; inset: auto 12px 12px; max-width: 760px; margin-inline: auto; padding: 8px; display: flex; align-items: center; gap: 12px; }
 #play { background: var(--berry); flex: none; }
 [data-state='playing'] .to-play, [data-state='paused'] .to-pause { visibility: hidden; }
@@ -39,6 +47,8 @@ fieldset { display: flex; margin: 0; padding: 0; border: 0; min-width: 0; }
 legend, label input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 label { position: relative; }
 label span { display: grid; place-items: center; min-width: 44px; height: 44px; cursor: pointer; }
+fieldset:disabled { opacity: .45; }
+fieldset:disabled span { cursor: default; }
 label input:checked + span { background: var(--text); color: var(--lake); }
 label input:focus-visible + span { outline: 3px solid var(--text); outline-offset: 2px; }
 @media (max-width: 480px) { footer { gap: 8px; } label span { min-width: 40px; } }

@@ -1,6 +1,6 @@
-// Formato de una simulación grabada. Lo escribe herramientas/record.ts y la vista solo lo reproduce.
+// Formato de un día grabado. Lo escribe herramientas/record.ts y la vista solo lo reproduce.
 
-export const RECORDING_VERSION = 2;
+export const RECORDING_VERSION = 3;
 
 export interface Recording {
   version: typeof RECORDING_VERSION;
@@ -14,11 +14,24 @@ export interface Recording {
   /** Cambios de comida: instante, arbusto y comida que queda. Por orden. */
   bushChanges: Array<[frame: number, bush: number, food: number]>;
   people: RecordedPerson[];
+  /** Sucesos destacados de la grabación y unos pocos anteriores, del más antiguo al más reciente. */
+  news: NewsItem[];
+}
+
+export type LifeStage = 'infant' | 'child' | 'adult' | 'elder';
+
+export interface NewsItem {
+  step: number;
+  type: string;
+  /** Tipo del suceso que lo causó. */
+  cause: string | null;
+  people: Array<{ id: number; sex: 'female' | 'male' }>;
 }
 
 export interface RecordedPerson {
   id: number;
   sex: 'female' | 'male';
+  stage: LifeStage;
   /** Primer instante en el que aparece. */
   from: number;
   /** Casilla en cada instante desde el primero. Si se acaba antes, ya no está. */
@@ -30,6 +43,7 @@ export interface RecordedPerson {
 export interface VisiblePerson {
   id: number;
   sex: 'female' | 'male';
+  stage: LifeStage;
   /** Posición en casillas, con decimales mientras camina. */
   x: number;
   y: number;
@@ -51,7 +65,7 @@ export function peopleAt(recording: Recording, time: number): VisiblePerson[] {
   const frame = Math.floor(time);
   const progress = time - frame;
   const visible: VisiblePerson[] = [];
-  for (const { id, sex, from, cells, activities } of recording.people) {
+  for (const { id, sex, stage, from, cells, activities } of recording.people) {
     const cell = cells[frame - from];
     if (cell === undefined) continue;
     const next = cells[frame - from + 1] ?? cell;
@@ -60,7 +74,7 @@ export function peopleAt(recording: Recording, time: number): VisiblePerson[] {
     const dx = (next % width) - x;
     const dy = Math.floor(next / width) - y;
     const walking = next === cell ? 0 : dx < 0 ? -1 : 1;
-    visible.push({ id, sex, x: x + dx * progress, y: y + dy * progress, walking, activity: activityAt(activities, frame) });
+    visible.push({ id, sex, stage, x: x + dx * progress, y: y + dy * progress, walking, activity: activityAt(activities, frame) });
   }
   return visible;
 }
@@ -85,6 +99,11 @@ export function foodAt(recording: Recording, time: number): number[] {
     food[bush] = left;
   }
   return food;
+}
+
+/** Momento de un paso del mundo, para fechar sucesos. */
+export function clockAtStep(recording: Recording, step: number): Clock {
+  return clockAt(recording, step - recording.startStep);
 }
 
 export interface Clock {

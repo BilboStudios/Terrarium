@@ -4,7 +4,7 @@ import { clampCamera, panCamera, zoomCamera } from './camera.ts';
 import { clockAt, foodAt, parseRecording, peopleAt, type Recording } from './recording.ts';
 
 const recording: Recording = {
-  version: 2,
+  version: 3,
   startStep: 144 * 24 + 144 + 87,
   frames: 4,
   time: { minutesPerStep: 10, daysPerYear: 24 },
@@ -12,13 +12,14 @@ const recording: Recording = {
   bushes: [{ cell: 0, food: 3 }, { cell: 5, food: 1 }],
   bushChanges: [[1, 0, 2], [3, 1, 0]],
   people: [
-    { id: 1, sex: 'female', from: 0, cells: [0, 5, 5, 4], activities: [[0, 'stroll'], [2, 'eat']] },
-    { id: 2, sex: 'male', from: 2, cells: [3], activities: [] },
+    { id: 1, sex: 'female', stage: 'adult', from: 0, cells: [0, 5, 5, 4], activities: [[0, 'stroll'], [2, 'eat']] },
+    { id: 2, sex: 'male', stage: 'child', from: 2, cells: [3], activities: [] },
   ],
+  news: [],
 };
 
 test('coloca a los habitantes entre dos instantes', () => {
-  assert.deepEqual(peopleAt(recording, 0.5), [{ id: 1, sex: 'female', x: 0.5, y: 0.5, walking: 1, activity: 'stroll' }]);
+  assert.deepEqual(peopleAt(recording, 0.5), [{ id: 1, sex: 'female', stage: 'adult', x: 0.5, y: 0.5, walking: 1, activity: 'stroll' }]);
   assert.deepEqual(peopleAt(recording, 2.5).map(({ id, x, walking }) => [id, x, walking]), [[1, 0.5, -1], [2, 3, 0]]);
   assert.deepEqual(peopleAt(recording, 2).map(({ activity }) => activity), ['eat', null]);
   assert.deepEqual(peopleAt(recording, 3).map(({ id }) => id), [1], 'quien se acaba deja de verse');
@@ -32,7 +33,7 @@ test('sabe la comida y la fecha de cada instante', () => {
 });
 
 test('rechaza grabaciones de otra versión', () => {
-  assert.throws(() => parseRecording({ version: 1 }));
+  assert.throws(() => parseRecording({ version: 2 }));
   assert.throws(() => parseRecording(null));
 });
 

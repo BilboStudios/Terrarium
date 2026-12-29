@@ -18,7 +18,8 @@ const LEGS = [
 ];
 
 const SKINS = ['#f0c39b', '#d99e70', '#b0744a', '#7d4f35'];
-const HAIRS = ['#2f2430', '#5b3626', '#8f5a2c', '#c98f3d', '#7a7078'];
+const HAIRS = ['#2f2430', '#5b3626', '#8f5a2c', '#c98f3d', '#a8452e'];
+const ELDER_HAIR = '#d8d4dc';
 const CLOTHES = [
   ['#c8553d', '#933a30'],
   ['#e0a63c', '#ab7528'],
@@ -63,16 +64,35 @@ function paint(rows: string[], palette: Record<string, string>): HTMLCanvasEleme
 }
 
 /** El aspecto sale del número del habitante, así que siempre es el mismo. `step` es 0 parado, 1 o 2 andando. */
-export function personSprite(id: number, sex: 'female' | 'male', step: number): HTMLCanvasElement {
+export function personSprite(
+  id: number,
+  sex: 'female' | 'male',
+  step: number,
+  elder: boolean,
+): HTMLCanvasElement {
   const look = Math.imul(id, 2654435761) >>> 0;
   const skin = SKINS[look % SKINS.length] ?? '';
-  const hair = HAIRS[(look >>> 5) % HAIRS.length] ?? '';
+  const hair = elder ? ELDER_HAIR : (HAIRS[(look >>> 5) % HAIRS.length] ?? '');
   const [cloth, shade] = CLOTHES[(look >>> 11) % CLOTHES.length] ?? ['', ''];
   const key = [skin, hair, cloth, sex, step].join();
   let sprite = cache.get(key);
   if (!sprite) {
     const palette = { s: skin, h: hair, c: cloth, d: shade, k: OUTLINE };
     sprite = paint([...HEADS[sex], ...(LEGS[step] ?? [])], palette);
+    cache.set(key, sprite);
+  }
+  return sprite;
+}
+
+const INFANT = ['.sss.', 'sksks', 'ccccc', '.ccc.'];
+
+export function infantSprite(id: number): HTMLCanvasElement {
+  const look = Math.imul(id, 2654435761) >>> 0;
+  const skin = SKINS[look % SKINS.length] ?? '';
+  const key = `infant${skin}`;
+  let sprite = cache.get(key);
+  if (!sprite) {
+    sprite = paint(INFANT, { s: skin, k: OUTLINE, c: '#f6efe0' });
     cache.set(key, sprite);
   }
   return sprite;
