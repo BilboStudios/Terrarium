@@ -9,34 +9,41 @@
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<canvas id="map" tabindex="0" role="img" aria-label="Mapa del mundo visto desde arriba. Con las flechas te mueves, con más y menos cambias el zoom y con la barra espaciadora pausas."></canvas>
-<p id="message" role="status">Cargando el mundo…</p>
+<canvas id="map" tabindex="0" role="img" data-label="map" aria-label="Mapa del mundo visto desde arriba. Con las flechas te mueves, con más y menos cambias el zoom y con la barra espaciadora pausas."></canvas>
+<p id="message" role="status" data-text="loading">Cargando el mundo…</p>
 
 <header>
   <h1>Terrarium</h1>
   <p><span id="date"></span> <strong id="hour"></strong></p>
   <p id="population"></p>
-  <button id="live" type="button" aria-pressed="false" hidden>En directo</button>
+  <button id="live" type="button" aria-pressed="false" data-text="live" hidden>En directo</button>
   <details id="news-box">
-    <summary>Últimos sucesos</summary>
+    <summary data-text="news">Últimos sucesos</summary>
     <ul id="news"></ul>
   </details>
-  <a href="https://github.com/BilboStudios/terrarium">Código abierto</a>
+  <div class="more">
+    <a href="https://github.com/BilboStudios/terrarium" data-text="source">Código abierto</a>
+    <fieldset>
+      <legend>Idioma / Language</legend>
+      <label lang="es"><input id="language-es" type="radio" name="language" value="es" checked><span aria-hidden="true">ES</span>Español</label>
+      <label lang="en"><input id="language-en" type="radio" name="language" value="en"><span aria-hidden="true">EN</span>English</label>
+    </fieldset>
+  </div>
 </header>
 
 <div class="zoom">
-  <button id="zoom-in" type="button" aria-label="Acercar"><svg viewBox="0 0 12 12"><path d="M5 1h2v4h4v2H7v4H5V7H1V5h4z"/></svg></button>
-  <button id="zoom-out" type="button" aria-label="Alejar"><svg viewBox="0 0 12 12"><path d="M1 5h10v2H1z"/></svg></button>
+  <button id="zoom-in" type="button" data-label="zoomIn" aria-label="Acercar"><svg viewBox="0 0 12 12"><path d="M5 1h2v4h4v2H7v4H5V7H1V5h4z"/></svg></button>
+  <button id="zoom-out" type="button" data-label="zoomOut" aria-label="Alejar"><svg viewBox="0 0 12 12"><path d="M1 5h10v2H1z"/></svg></button>
 </div>
 
 <footer>
-  <button id="play" type="button" data-state="paused" aria-label="Reproducir">
+  <button id="play" type="button" data-state="paused" data-label="play" aria-label="Reproducir">
     <svg class="to-play" viewBox="0 0 12 12"><path d="M3 1h2v1h2v1h1v1h2v1h1v2h-1v1H8v1H7v1H5v1H3z"/></svg>
     <svg class="to-pause" viewBox="0 0 12 12"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>
   </button>
-  <input id="timeline" type="range" min="0" max="1" value="0" step="1" aria-label="Momento del mundo">
+  <input id="timeline" type="range" min="0" max="1" value="0" step="1" data-label="timeline" aria-label="Momento del mundo">
   <fieldset id="speeds">
-    <legend>Velocidad</legend>
+    <legend data-text="speed">Velocidad</legend>
     <label><input id="speed-1" type="radio" name="speed" value="1" checked><span>×1</span></label>
     <label><input id="speed-4" type="radio" name="speed" value="4"><span>×4</span></label>
     <label><input id="speed-16" type="radio" name="speed" value="16"><span>×16</span></label>

@@ -5,17 +5,46 @@ import { clockAt, clockAtStep, peopleAt, type Recording } from './recording.ts';
 import { Scene } from './scene.ts';
 import { lastVisibleStep, parseSite, type Site } from './site.ts';
 import { TILE } from './sprites.ts';
+import { chooseLanguage, type FixedText, type Language, TEXTS } from './texts.ts';
 
 /** Instantes grabados por segundo a velocidad 1. */
 const FRAMES_PER_SECOND = 2.5;
 const MAX_PIXEL_RATIO = 2;
 const SITE_REFRESH_MS = 5 * 60 * 1000;
 const NEWS_SHOWN = 8;
+const LANGUAGE_KEY = 'language';
+
+let language: Language = chooseLanguage(savedLanguage(), navigator.languages);
 
 function element<T extends HTMLElement>(id: string, type: new () => T): T {
   const found = document.getElementById(id);
   if (!(found instanceof type)) throw new Error(`Falta #${id} en la página`);
   return found;
+}
+
+// El navegador puede tener bloqueado el almacenamiento: entonces solo no se recuerda la elección.
+function savedLanguage(): string | null {
+  try {
+    return localStorage.getItem(LANGUAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function setLanguage(value: Language): void {
+  language = value;
+  const texts = TEXTS[language];
+  document.documentElement.lang = language;
+  document.title = texts.title;
+  for (const target of document.querySelectorAll<HTMLElement>('[data-text]')) {
+    target.textContent = texts[target.dataset['text'] as FixedText];
+  }
+  for (const target of document.querySelectorAll<HTMLElement>('[data-label]')) {
+    target.setAttribute('aria-label', texts[target.dataset['label'] as FixedText]);
+  }
+  for (const radio of document.querySelectorAll<HTMLInputElement>('input[name="language"]')) {
+    radio.checked = radio.value === language;
+  }
 }
 
 function start(initialSite: Site, days: Days, firstRecording: Recording, firstStep: number): void {
@@ -76,7 +105,8 @@ function start(initialSite: Site, days: Days, firstRecording: Recording, firstSt
     if (!value) setLive(false);
     playing = value;
     playButton.dataset['state'] = playing ? 'playing' : 'paused';
-    playButton.setAttribute('aria-label', playing ? 'Pausar' : 'Reproducir');
+    playButton.dataset['label'] = playing ? 'pause' : 'play';
+    playButton.setAttribute('aria-label', TEXTS[language][playing ? 'pause' : 'play']);
   }
 
   function setLive(value: boolean): void {
@@ -110,8 +140,7 @@ function start(initialSite: Site, days: Days, firstRecording: Recording, firstSt
   function peopleText(): string {
     const people = peopleAt(recording, Math.floor(time));
     const asleep = people.filter(({ activity }) => activity === 'sleep').length;
-    const total = `${people.length} ${people.length === 1 ? 'habitante' : 'habitantes'}`;
-    return asleep > 0 ? `${total}, ${asleep} durmiendo` : total;
+    return TEXTS[language].population(people.length, asleep);
   }
 
   function updatePanel(): void {
@@ -119,7 +148,7 @@ function start(initialSite: Site, days: Days, firstRecording: Recording, firstSt
     const minutes = Math.floor((clock.hour * 60) / 10) * 10;
     const pad = (value: number) => String(value).padStart(2, '0');
     const texts: Array<[HTMLElement, string]> = [
-      [date, `Año ${clock.year}, día ${clock.day}`],
+      [date, TEXTS[language].date(clock.year, clock.day)],
       [hour, `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`],
       [population, peopleText()],
     ];
@@ -132,8 +161,8 @@ function start(initialSite: Site, days: Days, firstRecording: Recording, firstSt
 
   let shownNews = '';
   function updateNews(): void {
-    const items = recording.news.filter((item) => item.step <= step && describe(item) !== null).slice(-NEWS_SHOWN);
-    const key = items.map((item) => `${item.step}${item.type}${item.people[0]?.id}`).join();
+    const items = recording.news.filter((item) => item.step <= step && describe(item, language) !== null).slice(-NEWS_SHOWN);
+    const key = language + items.map((item) => `${item.step}${item.type}${item.people[0]?.id}`).join();
     if (key === shownNews) return;
     shownNews = key;
     newsList.replaceChildren(
@@ -141,8 +170,8 @@ function start(initialSite: Site, days: Days, firstRecording: Recording, firstSt
         const { year, day } = clockAtStep(recording, item.step);
         const row = document.createElement('li');
         const when = document.createElement('small');
-        when.textContent = `Año ${year}, día ${day}`;
-        row.append(when, describe(item) ?? '');
+        when.textContent = TEXTS[language].date(year, day);
+        row.append(when, describe(item, language) ?? '');
         return row;
       }),
     );
@@ -255,11 +284,26 @@ function centreOf(recording: Recording, time: number): { x: number; y: number } 
   return { x: average(people.map(({ x }) => x)) * TILE, y: average(people.map(({ y }) => y)) * TILE };
 }
 
+setLanguage(language);
+for (const radio of document.querySelectorAll<HTMLInputElement>('input[name="language"]')) {
+  radio.addEventListener('change', () => {
+    setLanguage(radio.value as Language);
+    try {
+      localStorage.setItem(LANGUAGE_KEY, language);
+    } catch {
+      // No se recuerda.
+    }
+  });
+}
+
 try {
   const site = parseSite(await fetchJson('site.json', 'No se ha encontrado el mundo'));
   const days = new Days();
   const step = site.live ? lastVisibleStep(site, Date.now()) : site.startStep;
   start(site, days, await days.load(locate(site, step).day), step);
 } catch (error) {
-  element('message', HTMLElement).textContent = `No se puede mostrar el mundo. ${(error as Error).message}.`;
+  console.error(error);
+  const message = element('message', HTMLElement);
+  message.dataset['text'] = 'failed';
+  message.textContent = TEXTS[language].failed;
 }

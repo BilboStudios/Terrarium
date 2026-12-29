@@ -38,7 +38,10 @@ button:hover, label:hover span { background: var(--lake-light); }
 summary { margin-top: 4px; padding: 10px 0; cursor: pointer; }
 #news { margin: 0; padding: 0; list-style: none; max-height: min(44vh, 420px); overflow-y: auto; display: grid; gap: 8px; }
 #news small { display: block; font-size: 18px; color: #a9cfd0; }
-header a { display: block; padding: 10px 0; color: inherit; }
+.more { display: flex; align-items: center; justify-content: space-between; margin-bottom: -4px; }
+header a { padding: 10px 0; color: inherit; }
+.more label { font-size: 0; }
+.more label span { font-size: 22px; }
 
 footer { position: fixed; inset: auto 12px 12px; max-width: 760px; margin-inline: auto; padding: 8px; display: flex; align-items: center; gap: 12px; }
 #play { background: var(--berry); flex: none; }
