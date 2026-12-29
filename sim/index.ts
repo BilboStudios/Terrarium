@@ -2,6 +2,7 @@
 export * from './bushes.ts';
 export * from './clock.ts';
 export * from './config.ts';
+export * from './events.ts';
 export * from './map.ts';
 export * from './path.ts';
 export * from './person.ts';

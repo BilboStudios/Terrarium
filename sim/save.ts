@@ -9,6 +9,8 @@ export type Migration = (state: SavedState) => SavedState;
 const MIGRATIONS: readonly Migration[] = [
   // 1 → 2: aparecen los habitantes. Los mundos anteriores estaban vacíos y siguen así.
   (state) => ({ ...state, people: [], nextPersonId: 1 }),
+  // 2 → 3: aparece el registro de sucesos. Lo ocurrido antes no quedó apuntado.
+  (state) => ({ ...state, events: [] }),
 ];
 
 export function serializeWorld(world: World): string {

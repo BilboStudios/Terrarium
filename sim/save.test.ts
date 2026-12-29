@@ -49,6 +49,15 @@ test('carga un mundo de la versión 1 y puede seguir con él', () => {
   assert.equal(world.step, 244);
 });
 
+test('carga mundos con habitantes de todas las versiones anteriores', () => {
+  for (let version = 2; version < WORLD_VERSION; version++) {
+    const world = deserializeWorld(readFileSync(join(import.meta.dirname, `fixtures/world-v${version}.json`), 'utf8'));
+    assert.equal(world.people.length, 3, `versión ${version}`);
+    advance(world, DEFAULT_CONFIG, STEPS_PER_DAY);
+    assert.equal(world.step, 244);
+  }
+});
+
 test('rechaza archivos que no puede cargar', () => {
   assert.throws(() => deserializeWorld('{}'), /no contiene un mundo/);
   assert.throws(() => deserializeWorld('null'), /no contiene un mundo/);
