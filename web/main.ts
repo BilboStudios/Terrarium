@@ -1,7 +1,9 @@
 import { type Camera, clampCamera, panCamera, type Size, zoomCamera } from './camera.ts';
+import { element } from './dom.ts';
 import { Days, fetchJson, locate } from './days.ts';
+import { CardPanel, linkPeople } from './panel.ts';
 import { describe } from './news.ts';
-import { clockAt, clockAtStep, peopleAt, type Recording } from './recording.ts';
+import { clockAt, clockAtStep, peopleAt, type Recording, RECORDING_VERSION } from './recording.ts';
 import { Scene } from './scene.ts';
 import { lastVisibleStep, parseSite, type Site } from './site.ts';
 import { TILE } from './sprites.ts';
@@ -15,12 +17,6 @@ const NEWS_SHOWN = 8;
 const LANGUAGE_KEY = 'language';
 
 let language: Language = chooseLanguage(savedLanguage(), navigator.languages);
-
-function element<T extends HTMLElement>(id: string, type: new () => T): T {
-  const found = document.getElementById(id);
-  if (!(found instanceof type)) throw new Error(`Falta #${id} en la página`);
-  return found;
-}
 
 // El navegador puede tener bloqueado el almacenamiento: entonces solo no se recuerda la elección.
 function savedLanguage(): string | null {
@@ -59,6 +55,8 @@ function start(initialSite: Site, days: Days, firstRecording: Recording, firstSt
   const liveButton = element('live', HTMLButtonElement);
   const speeds = element('speeds', HTMLFieldSetElement);
   const newsList = element('news', HTMLElement);
+  const panel = new CardPanel();
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   let site = initialSite;
   let recording = firstRecording;
@@ -70,9 +68,11 @@ function start(initialSite: Site, days: Days, firstRecording: Recording, firstSt
   /** Pegado al momento actual, a velocidad real. */
   let live = site.live !== null;
   let speed = 1;
-  let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let playing = !calm.matches;
   let view: Size = { width: 1, height: 1 };
   let ratio = 1;
+  /** El encuadre acompaña a la persona elegida hasta que se mueve el mapa a mano. */
+  let following = false;
   let camera: Camera = { ...centreOf(recording, time), scale: 0 };
 
   // Encuadre
@@ -92,8 +92,47 @@ function start(initialSite: Site, days: Days, firstRecording: Recording, firstSt
     camera = zoomCamera(camera, view, scene.world, factor, point);
   };
   const pan = (dx: number, dy: number) => {
+    following = false;
     camera = panCamera(camera, view, scene.world, dx * ratio, dy * ratio);
   };
+
+  function follow(elapsed: number): void {
+    const target = following && panel.selected !== null ? scene.locate(panel.selected, time) : null;
+    if (!target) return;
+    // En pantallas estrechas la ficha tapa la parte de abajo: se le deja a la persona la de arriba.
+    const y = target.y + (view.width / ratio <= 720 ? view.height * 0.12 : 0) / camera.scale;
+    const share = calm.matches ? 1 : 1 - Math.exp(-elapsed * 6);
+    camera = clampCamera(
+      { ...camera, x: camera.x + (target.x - camera.x) * share, y: camera.y + (y - camera.y) * share },
+      view,
+      scene.world,
+    );
+  }
+
+  // Ficha
+
+  /** La persona elegida va en la dirección de la página, así cada ficha tiene su enlace. */
+  function openFromAddress(): void {
+    const id = /^#(\d+)$/.exec(location.hash)?.[1];
+    panel.select(id === undefined ? null : Number(id));
+    following = panel.selected !== null;
+  }
+  function choose(id: number | null): void {
+    if (id === panel.selected) {
+      following = id !== null;
+      return;
+    }
+    if (id === null) history.replaceState(null, '', location.pathname + location.search);
+    else location.hash = String(id);
+    openFromAddress();
+  }
+  function tap(x: number, y: number): void {
+    const point = {
+      x: camera.x + (x * ratio - view.width / 2) / camera.scale,
+      y: camera.y + (y * ratio - view.height / 2) / camera.scale,
+    };
+    choose(scene.personAt(point.x, point.y, time, Math.max(TILE, (24 * ratio) / camera.scale)));
+  }
 
   // Reproducción
 
@@ -171,7 +210,7 @@ function start(initialSite: Site, days: Days, firstRecording: Recording, firstSt
         const row = document.createElement('li');
         const when = document.createElement('small');
         when.textContent = TEXTS[language].date(year, day);
-        row.append(when, describe(item, language) ?? '');
+        row.append(when, linkPeople(describe(item, language) ?? ''));
         return row;
       }),
     );
@@ -182,9 +221,11 @@ function start(initialSite: Site, days: Days, firstRecording: Recording, firstSt
     const elapsed = Math.min(now - previous, 100) / 1000;
     previous = now;
     moveTime(elapsed);
-    scene.draw(context as CanvasRenderingContext2D, view, camera, time, now);
+    follow(elapsed);
+    scene.draw(context as CanvasRenderingContext2D, view, camera, time, now, panel.selected);
     updatePanel();
     updateNews();
+    panel.update(recording, step, time, language);
     requestAnimationFrame(tick);
   }
 
@@ -203,7 +244,11 @@ function start(initialSite: Site, days: Days, firstRecording: Recording, firstSt
   if (site.live) {
     setInterval(async () => {
       try {
-        site = parseSite(await fetchJson('site.json', ''));
+        const latest = parseSite(await fetchJson('site.json', ''));
+        // La web ha cambiado mientras estaba abierta y esta página ya no sabría leer los días nuevos.
+        if (latest.recordingVersion !== RECORDING_VERSION) location.reload();
+        site = latest;
+        panel.refresh();
       } catch {
         // Se sigue con lo que hay y se vuelve a probar luego.
       }
@@ -218,6 +263,17 @@ function start(initialSite: Site, days: Days, firstRecording: Recording, firstSt
   element('zoom-in', HTMLButtonElement).addEventListener('click', () => zoom(1.5));
   element('zoom-out', HTMLButtonElement).addEventListener('click', () => zoom(1 / 1.5));
 
+  element('card-close', HTMLButtonElement).addEventListener('click', () => {
+    choose(null);
+    canvas.focus({ preventScroll: true });
+  });
+  addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') choose(null);
+  });
+  addEventListener('hashchange', openFromAddress);
+
+  /** Dónde empezó un toque que todavía no se ha convertido en arrastre. */
+  let press: { x: number; y: number } | null = null;
   const fingers = new Map<number, { x: number; y: number }>();
   const spread = () => {
     const [a, b] = [...fingers.values()];
@@ -225,11 +281,15 @@ function start(initialSite: Site, days: Days, firstRecording: Recording, firstSt
   };
   canvas.addEventListener('pointerdown', (event) => {
     canvas.setPointerCapture(event.pointerId);
+    press = fingers.size === 0 ? { x: event.offsetX, y: event.offsetY } : null;
     fingers.set(event.pointerId, { x: event.offsetX, y: event.offsetY });
   });
   canvas.addEventListener('pointermove', (event) => {
     const finger = fingers.get(event.pointerId);
     if (!finger) return;
+    // Un dedo nunca está quieto del todo: hasta unos píxeles sigue siendo un toque.
+    if (press && Math.hypot(event.offsetX - press.x, event.offsetY - press.y) < 8) return;
+    press = null;
     const before = spread();
     const moved = { x: event.offsetX - finger.x, y: event.offsetY - finger.y };
     fingers.set(event.pointerId, { x: event.offsetX, y: event.offsetY });
@@ -241,9 +301,15 @@ function start(initialSite: Site, days: Days, firstRecording: Recording, firstSt
       pan(moved.x, moved.y);
     }
   });
-  for (const type of ['pointerup', 'pointercancel'] as const) {
-    canvas.addEventListener(type, (event) => fingers.delete(event.pointerId));
-  }
+  canvas.addEventListener('pointerup', (event) => {
+    fingers.delete(event.pointerId);
+    if (press) tap(press.x, press.y);
+    press = null;
+  });
+  canvas.addEventListener('pointercancel', (event) => {
+    fingers.delete(event.pointerId);
+    press = null;
+  });
   canvas.addEventListener(
     'wheel',
     (event) => {
@@ -272,6 +338,7 @@ function start(initialSite: Site, days: Days, firstRecording: Recording, firstSt
   resize();
   setLive(live);
   setPlaying(playing || live);
+  openFromAddress();
   document.body.dataset['ready'] = '';
   requestAnimationFrame(tick);
 }

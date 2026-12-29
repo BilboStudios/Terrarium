@@ -1,0 +1,76 @@
+import { findEvent, type WorldEvent } from '../sim/events.ts';
+import type { World } from '../sim/world.ts';
+import { PERSON_VERSION, type PersonFile, type PersonRef } from '../web/person.ts';
+import type { NewsItem } from '../web/recording.ts';
+
+/** Sucesos que ya se cuentan como causa o consecuencia de otro. */
+const TOLD_ELSEWHERE = new Set(['pregnancy', 'dispute', 'old-age']);
+/** Sentimientos: solo están en la vida de quien los tiene. */
+const FEELINGS = new Set(['friendship', 'enmity', 'falling-out', 'reconciliation']);
+
+export function toNews(world: World, event: WorldEvent, refs: ReadonlyMap<number, PersonRef>): NewsItem {
+  const { step, type, people, cause } = event;
+  return {
+    step,
+    type,
+    cause: cause === null ? null : findEvent(world, cause).type,
+    // En la llegada están todos: no hace falta nombrarlos.
+    people: type === 'arrival' ? [] : people.flatMap((id) => refs.get(id) ?? []),
+  };
+}
+
+export function peopleRefs(world: World): Map<number, PersonRef> {
+  return new Map([...world.people, ...world.dead].map(({ id, sex }) => [id, { id, sex }]));
+}
+
+/** La ficha de todos los que viven o han vivido. */
+export function lifeStories(world: World): PersonFile[] {
+  const refs = peopleRefs(world);
+  const files = new Map<number, PersonFile>();
+  const relatives = new Map<number, Set<number>>();
+  const link = (a: number, b: number | null) => {
+    if (b === null) return;
+    for (const [from, to] of [[a, b], [b, a]] as const) relatives.set(from, (relatives.get(from) ?? new Set()).add(to));
+  };
+  for (const { id, sex, bornAt, mother, father, traits } of [...world.people, ...world.dead]) {
+    link(id, mother);
+    link(id, father);
+    files.set(id, {
+      version: PERSON_VERSION,
+      id,
+      sex,
+      bornAt,
+      mother: refs.get(mother ?? 0) ?? null,
+      father: refs.get(father ?? 0) ?? null,
+      traits,
+      events: [],
+    });
+  }
+
+  const partners = new Map<number, number>();
+  const dead = new Set<number>();
+  for (const event of world.events) {
+    if (TOLD_ELSEWHERE.has(event.type)) continue;
+    const [first = 0, second = 0] = event.people;
+    let concerned = event.people;
+    if (FEELINGS.has(event.type)) concerned = [first];
+    if (event.type === 'couple') {
+      partners.set(first, second);
+      partners.set(second, first);
+    } else if (event.type === 'separation') {
+      partners.delete(first);
+      partners.delete(second);
+    } else if (event.type === 'death') {
+      const partner = partners.get(first);
+      concerned = [...new Set([first, ...(partner === undefined ? [] : [partner]), ...(relatives.get(first) ?? [])])];
+      if (partner !== undefined) partners.delete(partner);
+    }
+    const news = toNews(world, event, refs);
+    for (const id of concerned) {
+      const file = files.get(id);
+      if (file && !dead.has(id) && file.bornAt <= event.step) file.events.push(news);
+    }
+    if (event.type === 'death') dead.add(first);
+  }
+  return [...files.values()];
+}

@@ -20,7 +20,7 @@ body {
 #message { position: fixed; inset: 45% 24px auto; margin: 0; text-align: center; }
 [data-ready] #message, body:not([data-ready]) :is(header, footer, .zoom) { display: none; }
 
-header, footer, .zoom button { background: var(--lake); }
+header, footer, .zoom button, #card { background: var(--lake); }
 header { position: fixed; top: 12px; left: 12px; padding: 10px 14px 12px; width: 270px; max-width: calc(100% - 24px); }
 h1 { margin: 0 0 4px; font: 600 20px/1.1 'Pixelify Sans', ui-monospace, monospace; }
 header p { margin: 0; }
@@ -43,6 +43,20 @@ header a { padding: 10px 0; color: inherit; }
 .more label { font-size: 0; }
 .more label span { font-size: 22px; }
 
+#card { position: fixed; top: 12px; right: 12px; width: 300px; max-height: calc(100% - 220px); overflow-y: auto; padding: 10px 14px 14px; overflow-wrap: anywhere; }
+#card[hidden] { display: none; }
+#card-close { position: sticky; top: -10px; float: right; margin: -10px -14px 0 8px; background: var(--lake); }
+h2, h3 { margin: 0 0 4px; font: 600 24px/1.1 'Pixelify Sans', ui-monospace, monospace; }
+h3 { margin-top: 14px; font-size: 18px; }
+#card p { margin: 0 0 6px; }
+#card a, #news a { color: inherit; text-underline-offset: 3px; }
+#card-doing small, #card dt, #card-life small { font-size: 18px; color: #a9cfd0; }
+#card-doing small { display: block; }
+#card dl { margin: 10px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: baseline; }
+#card dd { margin: 0; }
+#card-life { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+#card-life small { display: block; }
+
 footer { position: fixed; inset: auto 12px 12px; max-width: 760px; margin-inline: auto; padding: 8px; display: flex; align-items: center; gap: 12px; }
 #play { background: var(--berry); flex: none; }
 [data-state='playing'] .to-play, [data-state='paused'] .to-pause { visibility: hidden; }
@@ -55,4 +69,9 @@ fieldset:disabled { opacity: .45; }
 fieldset:disabled span { cursor: default; }
 label input:checked + span { background: var(--text); color: var(--lake); }
 label input:focus-visible + span { outline: 3px solid var(--text); outline-offset: 2px; }
+@media (max-width: 720px) {
+  #card { inset: auto 12px 88px; width: auto; max-height: 40%; }
+  #card:not([hidden]) ~ .zoom { display: none; }
+}
 @media (max-width: 480px) { footer { gap: 8px; } label span { min-width: 40px; } }
+#card[data-missing='true'] h3 { display: none; }

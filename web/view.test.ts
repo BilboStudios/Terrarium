@@ -4,7 +4,7 @@ import { clampCamera, panCamera, zoomCamera } from './camera.ts';
 import { clockAt, foodAt, parseRecording, peopleAt, type Recording } from './recording.ts';
 
 const recording: Recording = {
-  version: 3,
+  version: 4,
   startStep: 144 * 24 + 144 + 87,
   frames: 4,
   time: { minutesPerStep: 10, daysPerYear: 24 },
@@ -12,7 +12,7 @@ const recording: Recording = {
   bushes: [{ cell: 0, food: 3 }, { cell: 5, food: 1 }],
   bushChanges: [[1, 0, 2], [3, 1, 0]],
   people: [
-    { id: 1, sex: 'female', stage: 'adult', from: 0, cells: [0, 5, 5, 4], activities: [[0, 'stroll'], [2, 'eat']] },
+    { id: 1, sex: 'female', stage: 'adult', from: 0, cells: [0, 5, 5, 4], activities: [[0, 'stroll', null, {}], [2, 'eat', null, { hunger: 60 }]] },
     { id: 2, sex: 'male', stage: 'child', from: 2, cells: [3], activities: [] },
   ],
   news: [],
