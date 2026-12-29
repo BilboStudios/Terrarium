@@ -282,3 +282,8 @@ test('las automatizaciones no meten datos de eventos en ningún comando', () => 
   assert.equal(commands.length, 2);
   for (const command of commands) assert.doesNotMatch(command, /\$\{\{/);
 });
+
+test('un programa que no lee su entrada no provoca un error', async () => {
+  const input = 'x'.repeat(4 * 1024 * 1024);
+  assert.equal(await run(process.execPath, ['-e', 'process.stdin.destroy(); console.log("bien")'], input), 'bien\n');
+});
