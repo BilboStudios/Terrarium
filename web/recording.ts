@@ -23,7 +23,7 @@ export type LifeStage = 'infant' | 'child' | 'adult' | 'elder';
 export interface NewsItem {
   step: number;
   type: string;
-  /** Tipo del suceso que lo causó. */
+  /** Tipo del suceso que lo causó. Si fue una pelea que ganó el protagonista, `won-dispute`. */
   cause: string | null;
   people: Array<{ id: number; sex: 'female' | 'male' }>;
 }
