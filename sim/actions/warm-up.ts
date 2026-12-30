@@ -6,15 +6,17 @@ import { randomChance, randomPick } from '../random.ts';
 import type { World } from '../world.ts';
 import type { Action } from './action.ts';
 
-/** Sentarse junto a la hoguera más cercana y echarle la leña que lleve. */
+/** Sentarse junto a la hoguera más cercana y echarle la leña que lleve. Con hambre apetece menos: primero se cena. */
 export const warmUp: Action = {
   name: 'warm-up',
   evaluate(person, world, config) {
-    const { warmScore, sociabilityWeight, radius } = config.fires;
+    const { warmScore, sociabilityWeight, hungerWeight, radius } = config.fires;
     const nearest = nearestFire(world, person.cell);
     if (!nearest || nearest.distance > radius || !isFireTime(momentAt(world.step).hour, config)) return null;
+    const { hunger } = person;
     const { sociability } = person.traits;
-    return { score: warmScore + sociability * sociabilityWeight, reasons: { sociability, distance: nearest.distance } };
+    const score = warmScore + sociability * sociabilityWeight - hunger * hungerWeight;
+    return { score, reasons: { sociability, hunger, distance: nearest.distance } };
   },
   start(person, world, config) {
     person.path = [];

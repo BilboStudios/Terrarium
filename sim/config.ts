@@ -85,6 +85,8 @@ export interface Config {
     seats: number;
     warmScore: number;
     sociabilityWeight: number;
+    /** Ganas de hoguera que quita el hambre. */
+    hungerWeight: number;
     endChance: number;
   };
   relations: {
@@ -196,6 +198,7 @@ export const DEFAULT_CONFIG: Config = {
     seats: 2,
     warmScore: 55,
     sociabilityWeight: 0.3,
+    hungerWeight: 0.6,
     endChance: 0.05,
   },
   relations: { bondStart: 60, bondEnd: 35, nearby: 2, familiarity: 0.05 },
@@ -218,7 +221,7 @@ export const DEFAULT_CONFIG: Config = {
     endChance: 0.1,
   },
   couples: { minAffinity: 25, breakAffinity: 0, partnerBonus: 30, familyBonus: 40 },
-  births: { pregnancyDays: 18, chancePerDay: 0.035, maxAge: 45, restYears: 2 },
+  births: { pregnancyDays: 18, chancePerDay: 0.042, maxAge: 45, restYears: 2 },
   childhood: {
     infantYears: 3,
     adultAge: 16,
