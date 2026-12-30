@@ -19,7 +19,7 @@ No tiene ánimo de lucro. Tiene que ser divertido de mirar.
 | 1 día | 1 hora |
 | 1 año (24 días) | 1 día |
 | 7 años | 1 semana |
-| 16 años, edad adulta | 16 días |
+| 18 años, edad adulta | 18 días |
 | Una vida de 70 años | 10 semanas |
 
 ## Con qué empieza el mundo
