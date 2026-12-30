@@ -120,6 +120,8 @@ export interface Config {
   couples: {
     /** Afinidad mínima de los dos para emparejarse. */
     minAffinity: number;
+    /** Años de diferencia como mucho al emparejarse. */
+    maxAgeGap: number;
     /** Por debajo de esta, cualquiera de los dos rompe. */
     breakAffinity: number;
     /** Afinidad añadida que da el trato entre parejas y entre familiares cercanos. */
@@ -167,7 +169,7 @@ export const DEFAULT_CONFIG: Config = {
   trees: { groves: 16, treesPerGrove: 9, groveRadius: 4, maxWood: 6, stepsPerWood: 144 },
   settlers: {
     count: 50,
-    minAge: 16,
+    minAge: 18,
     maxAge: 45,
     campCells: 120,
   },
@@ -220,11 +222,11 @@ export const DEFAULT_CONFIG: Config = {
     radius: 12,
     endChance: 0.1,
   },
-  couples: { minAffinity: 25, breakAffinity: 0, partnerBonus: 30, familyBonus: 40 },
+  couples: { minAffinity: 25, maxAgeGap: 15, breakAffinity: 0, partnerBonus: 30, familyBonus: 40 },
   births: { pregnancyDays: 18, chancePerDay: 0.042, maxAge: 45, restYears: 2 },
   childhood: {
     infantYears: 3,
-    adultAge: 16,
+    adultAge: 18,
     inherited: 0.6,
     nurseHunger: 40,
     nurseCost: 10,

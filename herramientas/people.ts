@@ -9,14 +9,21 @@ const TOLD_ELSEWHERE = new Set(['pregnancy', 'dispute', 'old-age']);
 const FEELINGS = new Set(['friendship', 'enmity', 'falling-out', 'reconciliation']);
 
 export function toNews(world: World, event: WorldEvent, refs: ReadonlyMap<number, PersonRef>): NewsItem {
-  const { step, type, people, cause } = event;
+  const { step, type, people } = event;
   return {
     step,
     type,
-    cause: cause === null ? null : findEvent(world, cause).type,
+    cause: causeOf(world, event),
     // En la llegada están todos: no hace falta nombrarlos.
     people: type === 'arrival' ? [] : people.flatMap((id) => refs.get(id) ?? []),
   };
+}
+
+/** Tipo de la causa. En una pelea se distingue si el protagonista la ganó, porque los dos se enfadan. */
+function causeOf(world: World, { cause, people }: WorldEvent): string | null {
+  if (cause === null) return null;
+  const { type, people: involved } = findEvent(world, cause);
+  return type === 'dispute' && involved[0] === people[0] ? 'won-dispute' : type;
 }
 
 export function peopleRefs(world: World): Map<number, PersonRef> {

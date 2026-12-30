@@ -36,6 +36,7 @@ La acción [Directo](.github/workflows/directo.yml) se ejecuta cada hora, y tamb
 - Las copias están en la release `mundo-en-directo`: todas las de los dos últimos días y una diaria durante un mes. Para volver a una anterior, borra las posteriores.
 - Si no encuentra el mundo guardado, se para en vez de empezar otro.
 - Cada habitante, vivo o muerto, tiene su ficha en `person-N.json`. Se abre tocándolo en el mapa o con la dirección de la web acabada en `#N`.
+- El periódico de cada año está en `paper-N.json` y se abre en `#numero-N`. Las frases están en `web/paper-texts.ts` y solo pueden contar datos del registro de sucesos.
 
 `npm run directo` hace lo mismo en tu ordenador, en la carpeta `directo/`, y no publica nada.
 

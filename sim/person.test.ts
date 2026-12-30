@@ -34,7 +34,7 @@ test('empiezan 50 habitantes con edad, sexo, carácter y sitio en tierra', () =>
     assert.equal(new Set(people.map((person) => person.sex)).size, 2);
     for (const person of people) {
       const age = ageInYears(person, 0);
-      assert.ok(age >= 16 && age <= 45, `${age}`);
+      assert.ok(age >= 18 && age <= 45, `${age}`);
       assert.equal(ageInYears(person, STEPS_PER_YEAR), age + 1);
       assert.ok(isWalkable(map, person.cell));
       for (const trait of TRAITS) assert.ok(person.traits[trait] >= 0 && person.traits[trait] <= 100);

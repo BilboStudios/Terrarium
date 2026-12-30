@@ -3,6 +3,8 @@ import { element } from './dom.ts';
 import { Days, fetchJson, locate } from './days.ts';
 import { CardPanel, linkPeople } from './panel.ts';
 import { describe } from './news.ts';
+import { Newspaper, paperAddress, parsePaperAddress } from './newspaper.ts';
+import { latestPaper } from './paper.ts';
 import { clockAt, clockAtStep, peopleAt, type Recording, RECORDING_VERSION } from './recording.ts';
 import { Scene } from './scene.ts';
 import { lastVisibleStep, parseSite, type Site } from './site.ts';
@@ -56,6 +58,7 @@ function start(initialSite: Site, days: Days, firstRecording: Recording, firstSt
   const speeds = element('speeds', HTMLFieldSetElement);
   const newsList = element('news', HTMLElement);
   const panel = new CardPanel();
+  const paperLink = element('paper-link', HTMLAnchorElement);
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   let site = initialSite;
@@ -111,8 +114,28 @@ function start(initialSite: Site, days: Days, firstRecording: Recording, firstSt
 
   // Ficha
 
-  /** La persona elegida va en la dirección de la página, así cada ficha tiene su enlace. */
+  const stepsPerYear = () => (recording.time.daysPerYear * 24 * 60) / recording.time.minutesPerStep;
+  const newspaper = new Newspaper(
+    () => ({
+      recording,
+      step,
+      stepsPerYear: stepsPerYear(),
+      language,
+      visible: (moment) => moment >= oldest() && moment <= newest(),
+    }),
+    (moment) => {
+      setLive(false);
+      step = moment;
+    },
+    () => clearAddress(),
+  );
+  const clearAddress = () => history.replaceState(null, '', location.pathname + location.search);
+
+  /** La persona elegida o el periódico abierto van en la dirección de la página, así cada cosa tiene su enlace. */
   function openFromAddress(): void {
+    const issue = parsePaperAddress(location.hash);
+    if (issue) void newspaper.show(issue.year, issue.event);
+    else newspaper.close();
     const id = /^#(\d+)$/.exec(location.hash)?.[1];
     panel.select(id === undefined ? null : Number(id));
     following = panel.selected !== null;
@@ -122,7 +145,7 @@ function start(initialSite: Site, days: Days, firstRecording: Recording, firstSt
       following = id !== null;
       return;
     }
-    if (id === null) history.replaceState(null, '', location.pathname + location.search);
+    if (id === null) clearAddress();
     else location.hash = String(id);
     openFromAddress();
   }
@@ -192,6 +215,9 @@ function start(initialSite: Site, days: Days, firstRecording: Recording, firstSt
       [population, peopleText()],
     ];
     for (const [target, text] of texts) if (target.textContent !== text) target.textContent = text;
+    const issue = latestPaper(step, stepsPerYear());
+    if (paperLink.hidden !== issue < 1) paperLink.hidden = issue < 1;
+    if (paperLink.hash !== paperAddress(issue)) paperLink.href = paperAddress(issue);
     timeline.min = String(oldest());
     timeline.max = String(Math.floor(newest()));
     timeline.value = String(Math.floor(step));
@@ -268,7 +294,7 @@ function start(initialSite: Site, days: Days, firstRecording: Recording, firstSt
     canvas.focus({ preventScroll: true });
   });
   addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') choose(null);
+    if (event.key === 'Escape' && !element('paper', HTMLDialogElement).open) choose(null);
   });
   addEventListener('hashchange', openFromAddress);
 
