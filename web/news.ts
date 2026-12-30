@@ -19,7 +19,7 @@ const es: Phrases = {
   'shared-food': ([a, b]) => `${el(a)} da de comer ${al(b)}, que pasaba hambre`,
   starving: ([a]) => `${el(a)} pasa tanta hambre que corre peligro`,
   friendship: ([a, b]) => `${el(a)} considera ${isMale(b) ? 'amigo' : 'amiga'} ${al(b)}`,
-  enmity: ([a, b], cause) => `${el(a)} no soporta ${al(b)}${cause === 'dispute' ? ': se quedó con su comida' : ''}`,
+  enmity: ([a, b], cause) => `${el(a)} no soporta ${al(b)}${cause === 'dispute' ? ': se quedó con su comida' : cause === 'won-dispute' ? ': pelearon por comida' : ''}`,
   'falling-out': ([a, b]) => `${el(a)} ya no considera ${isMale(b) ? 'amigo' : 'amiga'} ${al(b)}`,
   reconciliation: ([a, b]) => `${el(a)} perdona ${al(b)}`,
 };
@@ -36,7 +36,7 @@ const en: Phrases = {
   starving: ([a]) => `${no(a)} is dangerously hungry`,
   friendship: ([a, b]) => `${no(a)} considers ${no(b)} a friend`,
   enmity: ([a, b], cause) =>
-    `${no(a)} can’t stand ${no(b)}${cause === 'dispute' ? `, who took ${isMale(a) ? 'his' : 'her'} food` : ''}`,
+    `${no(a)} can’t stand ${no(b)}${cause === 'dispute' ? `, who took ${isMale(a) ? 'his' : 'her'} food` : cause === 'won-dispute' ? ' after a fight over food' : ''}`,
   'falling-out': ([a, b]) => `${no(a)} no longer considers ${no(b)} a friend`,
   reconciliation: ([a, b]) => `${no(a)} forgives ${no(b)}`,
 };

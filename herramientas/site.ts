@@ -4,10 +4,12 @@ import { STEPS_PER_DAY, STEPS_PER_HOUR } from '../sim/clock.ts';
 import type { Config } from '../sim/config.ts';
 import { deserializeWorld, serializeWorld } from '../sim/save.ts';
 import { createWorld, type World } from '../sim/world.ts';
+import { paperFile } from '../web/paper.ts';
 import { personFile } from '../web/person.ts';
 import { type Recording, RECORDING_VERSION } from '../web/recording.ts';
 import { dayFile, liveStep, parseSite, type Site, SITE_VERSION } from '../web/site.ts';
 import { lifeStories } from './people.ts';
+import { papers } from './papers.ts';
 import { record } from './record.ts';
 import { loadWorldFile, saveWorldFile } from './world-file.ts';
 
@@ -32,7 +34,9 @@ function advanceDay(world: World, config: Config, directory: string | null): voi
   if (directory) writeJson(join(directory, dayFile(day)), recording);
 }
 
-function writePeople(world: World, directory: string): void {
+/** Fichas y periódicos. Salen enteros del registro de sucesos, así que se rehacen cada vez. */
+function writeStories(world: World, directory: string): void {
+  for (const paper of papers(world)) writeJson(join(directory, paperFile(paper.year)), paper);
   for (const person of lifeStories(world)) writeJson(join(directory, personFile(person.id)), person);
 }
 
@@ -40,7 +44,7 @@ function writePeople(world: World, directory: string): void {
 export function recordSite(directory: string, world: World, config: Config, days: number): void {
   const firstDay = world.step / STEPS_PER_DAY;
   for (let i = 0; i < days; i++) advanceDay(world, config, directory);
-  writePeople(world, directory);
+  writeStories(world, directory);
   const site: Site = {
     version: SITE_VERSION,
     recordingVersion: RECORDING_VERSION,
@@ -95,7 +99,7 @@ export function advanceLive(options: LiveOptions, config: Config): Site {
     if (day === today) saved = serializeWorld(world);
     advanceDay(world, config, day >= oldest ? directory : null);
   }
-  writePeople(world, directory);
+  writeStories(world, directory);
   if (!saved) throw new Error('El mundo guardado va por delante de la hora actual');
 
   // Hacia atrás desde hoy, mientras no falte ningún día ni sea de un formato anterior.
