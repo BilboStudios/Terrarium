@@ -42,6 +42,9 @@ const es: CardTexts = {
     const withOther = other ?? 'alguien';
     const phrases: Record<string, string> = {
       eat: 'Come bayas.',
+      'gather-wood': 'Va a por leña.',
+      'light-fire': 'Enciende una hoguera.',
+      'warm-up': 'Pasa el rato en la hoguera.',
       rest: 'Descansa.',
       'search-food': 'Va a buscar comida.',
       'seek-company': `Busca la compañía de ${withOther}.`,
@@ -67,6 +70,12 @@ const es: CardTexts = {
         return affinity >= 20 ? 'Le importa y pasa hambre.' : generosity >= HIGH ? `Es generos${o} y le ve pasar hambre.` : 'Le ve pasar hambre.';
       case 'stroll':
         return courage >= HIGH ? 'Le gusta explorar.' : 'No necesita nada más ahora.';
+      case 'gather-wood':
+        return 'Quiere leña para la noche.';
+      case 'light-fire':
+        return 'Se hace de noche y hay gente cerca.';
+      case 'warm-up':
+        return sociability >= HIGH ? 'Le gusta estar con gente.' : 'Es la hora del fuego.';
       case 'rest':
         return 'No necesita nada más ahora.';
       default:
@@ -92,6 +101,9 @@ const en: CardTexts = {
     const withOther = other ?? 'someone';
     const phrases: Record<string, string> = {
       eat: 'Eating berries.',
+      'gather-wood': 'Collecting firewood.',
+      'light-fire': 'Lighting a bonfire.',
+      'warm-up': 'By the bonfire.',
       rest: 'Resting.',
       'search-food': 'Going to look for food.',
       'seek-company': `Looking for ${withOther}’s company.`,
@@ -116,6 +128,12 @@ const en: CardTexts = {
         return affinity >= 20 ? 'Cares about them, and they’re hungry.' : generosity >= HIGH ? 'Generous, and sees them going hungry.' : 'Sees them going hungry.';
       case 'stroll':
         return courage >= HIGH ? 'Likes exploring.' : 'Needs nothing else right now.';
+      case 'gather-wood':
+        return 'Wants firewood for the night.';
+      case 'light-fire':
+        return 'It’s getting dark and there are people around.';
+      case 'warm-up':
+        return sociability >= HIGH ? 'Likes being around people.' : 'It’s bonfire time.';
       case 'rest':
         return 'Needs nothing else right now.';
       default:

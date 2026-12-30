@@ -1,3 +1,5 @@
+import type { WorldMap } from './map.ts';
+import { plantTrees } from './trees.ts';
 import { WORLD_VERSION, type World } from './world.ts';
 
 type SavedState = Record<string, unknown>;
@@ -29,6 +31,18 @@ const MIGRATIONS: readonly Migration[] = [
     const family = { mother: null, father: null, partner: null, pregnancy: null, carer: null };
     const change = (person: SavedState) => ({ ...person, ...family });
     return { ...state, people: mapPeople(state, change), dead: mapPeople(state, change, 'dead') };
+  },
+  // 7 → 8: hay árboles, leña y hogueras. Los árboles crecen donde había hierba, sin quitar nada.
+  (state) => {
+    const change = (person: SavedState) => ({ ...person, wood: 0 });
+    const trees = plantTrees(state['seed'] as number, state['map'] as WorldMap, {
+      groves: 16,
+      treesPerGrove: 9,
+      groveRadius: 4,
+      maxWood: 6,
+      stepsPerWood: 144,
+    });
+    return { ...state, trees, fires: [], people: mapPeople(state, change), dead: mapPeople(state, change, 'dead') };
   },
 ];
 

@@ -31,6 +31,8 @@ export interface Person {
   /** De 0 a 100. */
   hunger: number;
   tiredness: number;
+  /** Ramas que lleva encima. */
+  wood: number;
   /** Desde cuándo tiene el hambre al máximo, y el suceso que lo registró si ya corre peligro. */
   starving: { since: number; event: number | null } | null;
   /** Nombre de la acción que está haciendo. */
@@ -84,6 +86,7 @@ export function createSettlers(random: RandomState, config: Config, map: WorldMa
     // El mundo empieza a medianoche: llegan cansados y con algo de hambre.
     hunger: randomInt(random, 0, 40),
     tiredness: randomInt(random, 50, 90),
+    wood: 0,
     starving: null,
     activity: null,
     decision: null,

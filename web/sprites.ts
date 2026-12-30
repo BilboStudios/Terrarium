@@ -4,6 +4,8 @@ export const TILE = 16;
 export const PERSON_WIDTH = 10;
 export const PERSON_HEIGHT = 14;
 export const BUSH_SIZE = 16;
+export const TREE_WIDTH = 26;
+export const TREE_HEIGHT = 34;
 
 const OUTLINE = '#2b2230';
 
@@ -126,6 +128,92 @@ export function bushSprite(food: number): HTMLCanvasElement {
       context.fillRect(x, y, 1, 1);
     }
     cache.set(key, sprite);
+  }
+  return sprite;
+}
+
+/** Ramas de un árbol sin hojas, desde lo alto hasta donde empieza el tronco. */
+const TWIGS = [
+  '........................',
+  '...........t............',
+  '...........t.....u......',
+  '......t....t.....u......',
+  '......t....tu...uu......',
+  '...t..tt...tu...u.......',
+  '...tt..t...tu..uu..u....',
+  '....tt.tt..tu..u..uu....',
+  '.....tt.t..tu.uu.uu.....',
+  '......tttt.tu.uuuu......',
+  '........tt.tuuuu........',
+  '.........tttuuu.........',
+  '..........ttuu..........',
+];
+
+/** Copa redonda sobre un tronco. Con poca leña clarea y sin nada se queda en las ramas. */
+export function treeSprite(cell: number, wood: number): HTMLCanvasElement {
+  const shape = cell % 3;
+  const fullness = wood === 0 ? 0 : wood <= 2 ? 1 : 2;
+  const key = `tree${shape}${fullness}`;
+  let sprite = cache.get(key);
+  if (!sprite) {
+    const sway = shape - 1;
+    const balls = [
+      [12 + sway, 6.5, 6],
+      [6.5, 12.5, 6],
+      [17.5, 12 + sway, 6],
+      [12, 15.5, 6.3],
+    ].map(([x = 0, y = 0, r = 0]) => [x, y, fullness === 2 ? r : r * 0.72] as const);
+    const rows = Array.from({ length: TREE_HEIGHT - 2 }, (_, y) =>
+      Array.from({ length: TREE_WIDTH - 2 }, (_, x) => {
+        if (fullness > 0 && balls.some(([cx, cy, r]) => (x - cx) ** 2 + (y - cy) ** 2 < r * r)) {
+          const light = x * 0.8 + y * 1.5 + ((x * 7 + y * 5) % 5);
+          return light < 19 ? 'l' : light < 33 ? 'm' : 'd';
+        }
+        if (fullness === 0 && y < TWIGS.length) return TWIGS[y]?.[shape === 1 ? 23 - x : x] ?? '.';
+        const trunk = y >= TWIGS.length && x >= 10 && x <= 13;
+        const roots = y >= 30 && x >= 9 && x <= 14;
+        return trunk || roots ? (x <= 11 ? 't' : 'u') : '.';
+      }).join(''),
+    );
+    sprite = paint(rows, { l: '#5fa653', m: '#3d8447', d: '#2a6240', t: '#8a5a3a', u: '#6b4230' });
+    cache.set(key, sprite);
+  }
+  return sprite;
+}
+
+const FLAMES = [
+  ['....r.....', '...rr.....', '...rro.r..', '..rroo.r..', '..rooorr..', '.rrooyorr.', '.rooyyoor.', '.royywyor.', '..oywwyo..'],
+  ['.....r....', '....rr....', '.r..orr...', '.r.roor...', '.rrooorr..', '.roooyorr.', '.rooyyoor.', '.royywyor.', '..oywwyo..'],
+  ['..........', '...r......', '...rr..r..', '..roor.r..', '..rooorr..', '.rroyoorr.', '.rooyyoor.', '.royywyor.', '..oywwyo..'],
+];
+
+/** La llama va aparte de la leña, porque brilla y no lleva borde. */
+export function flameSprite(frame: number): HTMLCanvasElement {
+  const key = `flame${frame}`;
+  let sprite = cache.get(key);
+  if (!sprite) {
+    const rows = FLAMES[frame % FLAMES.length] ?? [];
+    const colors: Record<string, string> = { r: '#e2503a', o: '#f58b34', y: '#ffd256', w: '#fff6c8' };
+    const [canvas, context] = createCanvas(rows[0]?.length ?? 1, rows.length);
+    rows.forEach((row, y) =>
+      [...row].forEach((letter, x) => {
+        const color = colors[letter];
+        if (!color) return;
+        context.fillStyle = color;
+        context.fillRect(x, y, 1, 1);
+      }),
+    );
+    sprite = canvas;
+    cache.set(key, sprite);
+  }
+  return sprite;
+}
+
+export function logsSprite(): HTMLCanvasElement {
+  let sprite = cache.get('logs');
+  if (!sprite) {
+    sprite = paint(['tt......tt', '.tttuuttt.', 'uuuttttuuu'], { t: '#8a5a3a', u: '#5e3a2b' });
+    cache.set('logs', sprite);
   }
   return sprite;
 }

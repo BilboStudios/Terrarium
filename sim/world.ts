@@ -1,12 +1,14 @@
 import type { Config } from './config.ts';
 import { recordEvent, type WorldEvent } from './events.ts';
+import type { Fire } from './fires.ts';
 import { generateMap, type WorldMap } from './map.ts';
 import { createSettlers, type DeadPerson, type Person } from './person.ts';
 import { createRandom, type RandomState } from './random.ts';
 import { RULES } from './rules/index.ts';
+import { plantTrees, type Tree } from './trees.ts';
 
 /** Versión de la forma del estado. Al cambiarla, añade la migración en `save.ts`. */
-export const WORLD_VERSION = 7;
+export const WORLD_VERSION = 8;
 
 /** Todo el estado del mundo. Solo contiene datos que se pueden guardar como JSON. */
 export interface World {
@@ -16,6 +18,10 @@ export interface World {
   step: number;
   random: RandomState;
   map: WorldMap;
+  /** Por orden de casilla. */
+  trees: Tree[];
+  /** Hogueras encendidas, de la más antigua a la más reciente. */
+  fires: Fire[];
   /** Por orden de nacimiento o llegada. */
   people: Person[];
   /** Por orden de muerte. */
@@ -35,6 +41,8 @@ export function createWorld(seed: number, config: Config): World {
     step: 0,
     random,
     map,
+    trees: plantTrees(seed, map, config.trees),
+    fires: [],
     people,
     dead: [],
     nextPersonId: people.length + 1,

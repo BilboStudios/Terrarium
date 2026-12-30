@@ -1,5 +1,7 @@
 // Números ajustables de la simulación. Los tiempos van en pasos de 10 minutos.
 
+import type { TreeConfig } from './trees.ts';
+
 export interface MapConfig {
   width: number;
   height: number;
@@ -31,6 +33,7 @@ export interface SettlersConfig {
 export interface Config {
   map: MapConfig;
   bushes: BushConfig;
+  trees: TreeConfig;
   settlers: SettlersConfig;
   walking: { cellsPerStep: number };
   /** Solo se sortea entre las acciones que llegan a esta parte de la mejor puntuación, de 0 a 1. */
@@ -55,6 +58,36 @@ export interface Config {
     minTirednessByDay: number;
     nightBonus: number;
     recoveryPerStep: number;
+  };
+  gatherWood: {
+    score: number;
+    maxCarried: number;
+    /** Casillas a las que está dispuesto a ir y lo que le quita las ganas cada una. */
+    radius: number;
+    distanceWeight: number;
+  };
+  fires: {
+    /** Hora a partir de la que apetece una hoguera. Dura hasta que acaba la noche. */
+    eveningStart: number;
+    /** Leña necesaria para encender una y pasos que arde cada rama. */
+    minWood: number;
+    stepsPerWood: number;
+    maxFuel: number;
+    /** Casillas entre una hoguera y otra. */
+    spacing: number;
+    /** Casillas a las que tiene que haber alguien para encenderla. */
+    companyRadius: number;
+    lightScore: number;
+    companyWeight: number;
+    /** Casillas desde las que se ve una hoguera y se va hacia ella. */
+    radius: number;
+    /** Casillas alrededor del fuego en las que se sientan. */
+    seats: number;
+    warmScore: number;
+    sociabilityWeight: number;
+    /** Ganas de hoguera que quita el hambre. */
+    hungerWeight: number;
+    endChance: number;
   };
   relations: {
     /** Afinidad a la que empieza y a la que se acaba una amistad. Las enemistades usan las mismas en negativo. */
@@ -133,6 +166,7 @@ export const DEFAULT_CONFIG: Config = {
     maxFood: 5,
     stepsPerFood: 72,
   },
+  trees: { groves: 16, treesPerGrove: 9, groveRadius: 4, maxWood: 6, stepsPerWood: 144 },
   settlers: {
     count: 50,
     minAge: 18,
@@ -151,6 +185,23 @@ export const DEFAULT_CONFIG: Config = {
     minTirednessByDay: 95,
     nightBonus: 20,
     recoveryPerStep: 1.8,
+  },
+  gatherWood: { score: 22, maxCarried: 4, radius: 20, distanceWeight: 0.3 },
+  fires: {
+    eveningStart: 19,
+    minWood: 2,
+    stepsPerWood: 8,
+    maxFuel: 60,
+    spacing: 9,
+    companyRadius: 6,
+    lightScore: 45,
+    companyWeight: 3,
+    radius: 16,
+    seats: 2,
+    warmScore: 55,
+    sociabilityWeight: 0.3,
+    hungerWeight: 0.6,
+    endChance: 0.15,
   },
   relations: { bondStart: 60, bondEnd: 35, nearby: 2, familiarity: 0.05 },
   dispute: { anger: 9 },
@@ -172,7 +223,7 @@ export const DEFAULT_CONFIG: Config = {
     endChance: 0.1,
   },
   couples: { minAffinity: 25, maxAgeGap: 15, breakAffinity: 0, partnerBonus: 30, familyBonus: 40 },
-  births: { pregnancyDays: 18, chancePerDay: 0.035, maxAge: 45, restYears: 2 },
+  births: { pregnancyDays: 18, chancePerDay: 0.042, maxAge: 45, restYears: 2 },
   childhood: {
     infantYears: 3,
     adultAge: 18,

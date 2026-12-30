@@ -57,6 +57,7 @@ export function giveBirth(world: World, config: Config, mother: Person): void {
     path: [],
     hunger: 0,
     tiredness: 0,
+    wood: 0,
     starving: null,
     activity: null,
     decision: null,

@@ -1,6 +1,7 @@
 import type { Config } from './config.ts';
 import { type NewEvent, recordEvent } from './events.ts';
 import { isCloseFamily } from './family.ts';
+import { distanceBetweenCells } from './map.ts';
 import type { Person } from './person.ts';
 import type { World } from './world.ts';
 
@@ -77,10 +78,7 @@ function chemistry(from: number, to: number): number {
 
 /** Casillas entre dos personas, contando las diagonales como un paso. */
 export function distanceBetween(world: World, a: Person, b: Person): number {
-  const { width } = world.map;
-  const dx = Math.abs((a.cell % width) - (b.cell % width));
-  const dy = Math.abs(Math.floor(a.cell / width) - Math.floor(b.cell / width));
-  return Math.max(dx, dy);
+  return distanceBetweenCells(world.map, a.cell, b.cell);
 }
 
 export function isAwake(person: Person): boolean {

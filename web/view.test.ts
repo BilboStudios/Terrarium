@@ -1,16 +1,19 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { clampCamera, panCamera, zoomCamera } from './camera.ts';
-import { clockAt, foodAt, parseRecording, peopleAt, type Recording } from './recording.ts';
+import { clockAt, firesAt, foodAt, parseRecording, peopleAt, type Recording, woodAt } from './recording.ts';
 
 const recording: Recording = {
-  version: 4,
+  version: 5,
   startStep: 144 * 24 + 144 + 87,
   frames: 4,
   time: { minutesPerStep: 10, daysPerYear: 24 },
   map: { width: 4, height: 2, water: '~', terrain: '........' },
   bushes: [{ cell: 0, food: 3 }, { cell: 5, food: 1 }],
   bushChanges: [[1, 0, 2], [3, 1, 0]],
+  trees: [{ cell: 2, wood: 6 }],
+  treeChanges: [[2, 0, 5]],
+  fires: [{ cell: 6, from: 1, to: 3 }],
   people: [
     { id: 1, sex: 'female', stage: 'adult', from: 0, cells: [0, 5, 5, 4], activities: [[0, 'stroll', null, {}], [2, 'eat', null, { hunger: 60 }]] },
     { id: 2, sex: 'male', stage: 'child', from: 2, cells: [3], activities: [] },
@@ -30,6 +33,11 @@ test('sabe la comida y la fecha de cada instante', () => {
   assert.deepEqual(foodAt(recording, 1), [2, 1]);
   assert.deepEqual(foodAt(recording, 3), [2, 0]);
   assert.deepEqual(clockAt(recording, 0), { year: 2, day: 2, hour: 14.5 });
+});
+
+test('sabe qué hogueras arden y cuánta leña queda', () => {
+  assert.deepEqual([0, 1, 2.5, 3].map((time) => firesAt(recording, time).length), [0, 1, 1, 0]);
+  assert.deepEqual([woodAt(recording, 1), woodAt(recording, 2)], [[6], [5]]);
 });
 
 test('rechaza grabaciones de otra versión', () => {

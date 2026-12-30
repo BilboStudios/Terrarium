@@ -4,6 +4,8 @@ import type { World } from './world.ts';
 export type EventType =
   /** El grupo inicial llega al mundo. */
   | 'arrival'
+  /** Se enciende la primera hoguera de este mundo. */
+  | 'first-fire'
   /** Alguien lleva tanto sin comer que su vida corre peligro. */
   | 'starving'
   /** Alguien muere. Su causa es el suceso que lo mató. */

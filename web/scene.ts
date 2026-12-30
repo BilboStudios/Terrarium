@@ -1,6 +1,20 @@
 import type { Camera, Size } from './camera.ts';
-import { clockAt, foodAt, peopleAt, type Recording, type VisiblePerson } from './recording.ts';
-import { BUSH_SIZE, bushSprite, infantSprite, PERSON_HEIGHT, PERSON_WIDTH, personSprite, TILE } from './sprites.ts';
+import { clockAt, firesAt, foodAt, peopleAt, type Recording, type VisiblePerson, woodAt } from './recording.ts';
+import {
+  BUSH_SIZE,
+  bushSprite,
+  createCanvas,
+  flameSprite,
+  infantSprite,
+  logsSprite,
+  PERSON_HEIGHT,
+  PERSON_WIDTH,
+  personSprite,
+  TILE,
+  TREE_HEIGHT,
+  TREE_WIDTH,
+  treeSprite,
+} from './sprites.ts';
 import { paintTerrain } from './terrain.ts';
 
 /** Luz de cada hora: color que se multiplica sobre la escena. Entre horas se mezcla. */
@@ -25,13 +39,20 @@ export function lightAt(hour: number): string {
   return `rgb(${channel(1)} ${channel(2)} ${channel(3)})`;
 }
 
+/** Radio de la luz de una hoguera, en píxeles del mundo. */
+const GLOW = TILE * 5.5;
+/** La luz se pinta en pequeño y se amplía: es suave y así no cuesta nada. */
+const LIGHT_SHRINK = 4;
+
 export class Scene {
   readonly world: Size;
   #recording: Recording;
   readonly #terrain: HTMLCanvasElement;
   /** Casillas de agua con destellos y su número, que decide cuándo brillan. */
   readonly #ripples: Array<{ x: number; y: number; seed: number }> = [];
+  readonly #light = createCanvas(1, 1);
   #food: number[] = [];
+  #wood: number[] = [];
   #foodFrame = -1;
 
   constructor(recording: Recording) {
@@ -86,6 +107,20 @@ export class Scene {
       if (!visible(x, y)) return;
       items.push({ y: y + BUSH_SIZE / 2, draw: () => context.drawImage(bushSprite(this.#food[i] ?? 0), x, y) });
     });
+    this.#recording.trees.forEach(({ cell }, i) => {
+      const x = (cell % width) * TILE + TILE / 2;
+      const y = Math.floor(cell / width) * TILE + TILE - 2;
+      if (!visible(x, y) && !visible(x, y - TREE_HEIGHT)) return;
+      items.push({ y, draw: () => drawTree(context, treeSprite(cell, this.#wood[i] ?? 0), x, y) });
+    });
+    const fires = firesAt(this.#recording, time).map(({ cell }) => ({
+      x: (cell % width) * TILE + TILE / 2,
+      y: Math.floor(cell / width) * TILE + TILE - 4,
+      cell,
+    }));
+    for (const { x, y } of fires) {
+      items.push({ y, draw: () => context.drawImage(logsSprite(), x - 6, y - 3) });
+    }
     const people = peopleAt(this.#recording, time);
     for (const person of people) {
       const { x, y } = feetOf(person);
@@ -97,14 +132,19 @@ export class Scene {
 
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.globalCompositeOperation = 'multiply';
-    context.fillStyle = lightAt(clockAt(this.#recording, time).hour);
-    context.fillRect(0, 0, view.width, view.height);
+    context.imageSmoothingEnabled = true;
+    const light = this.#paintLight(lightAt(clockAt(this.#recording, time).hour), view, fires, left, top, scale, now);
+    context.drawImage(light, 0, 0, light.width * LIGHT_SHRINK, light.height * LIGHT_SHRINK);
     context.globalCompositeOperation = 'source-over';
+
+    // Las llamas brillan por sí solas: van encima de la luz.
+    context.imageSmoothingEnabled = scale < 1;
+    context.setTransform(scale, 0, 0, scale, -left * scale, -top * scale);
+    for (const { x, y, cell } of fires) if (visible(x, y)) drawFlame(context, x, y, cell, now);
 
     // La marca va encima de la luz, para que también se vea de noche.
     const chosen = people.find(({ id }) => id === selected);
     if (chosen) {
-      context.setTransform(scale, 0, 0, scale, -left * scale, -top * scale);
       drawMarker(context, chosen, now);
     }
   }
@@ -132,7 +172,43 @@ export class Scene {
     const frame = Math.floor(time);
     if (frame === this.#foodFrame) return;
     this.#food = foodAt(this.#recording, frame);
+    this.#wood = woodAt(this.#recording, frame);
     this.#foodFrame = frame;
+  }
+
+  /** La luz de la hora, con un claro alrededor de cada hoguera. */
+  #paintLight(
+    ambient: string,
+    view: Size,
+    fires: ReadonlyArray<{ x: number; y: number; cell: number }>,
+    left: number,
+    top: number,
+    scale: number,
+    now: number,
+  ): HTMLCanvasElement {
+    const [canvas, context] = this.#light;
+    const width = Math.ceil(view.width / LIGHT_SHRINK);
+    const height = Math.ceil(view.height / LIGHT_SHRINK);
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
+    context.globalCompositeOperation = 'source-over';
+    context.fillStyle = ambient;
+    context.fillRect(0, 0, width, height);
+    context.globalCompositeOperation = 'lighter';
+    for (const { x, y, cell } of fires) {
+      const flicker = 1 + 0.03 * Math.sin(now / 170 + cell) + 0.02 * Math.sin(now / 67 + cell * 2);
+      const radius = (GLOW * flicker * scale) / LIGHT_SHRINK;
+      const cx = ((x - left) * scale) / LIGHT_SHRINK;
+      const cy = ((y - 4 - top) * scale) / LIGHT_SHRINK;
+      if (cx < -radius || cy < -radius || cx > width + radius || cy > height + radius) continue;
+      const glow = context.createRadialGradient(cx, cy, 0, cx, cy, radius);
+      glow.addColorStop(0, 'rgb(165 82 6)');
+      glow.addColorStop(0.35, 'rgb(120 52 0)');
+      glow.addColorStop(1, 'rgb(0 0 0)');
+      context.fillStyle = glow;
+      context.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+    }
+    return canvas;
   }
 
   /** Destellos que van y vienen sobre el agua. */
@@ -144,6 +220,24 @@ export class Scene {
       const length = Math.round(Math.sin(phase * 2 * Math.PI) * 6);
       context.fillRect(x + 8 - length, y + 5 + (seed % 6), length * 2, 1);
     }
+  }
+}
+
+function drawTree(context: CanvasRenderingContext2D, sprite: HTMLCanvasElement, x: number, y: number): void {
+  context.fillStyle = 'rgb(30 40 30 / 0.28)';
+  context.fillRect(x - 8, y - 2, 16, 4);
+  context.fillRect(x - 6, y - 3, 12, 6);
+  context.drawImage(sprite, x - TREE_WIDTH / 2, y - TREE_HEIGHT + 1);
+}
+
+function drawFlame(context: CanvasRenderingContext2D, x: number, y: number, seed: number, now: number): void {
+  const flame = flameSprite(Math.floor(now / 160 + seed) % 3);
+  context.drawImage(flame, x - flame.width / 2, y - flame.height + 1);
+  // Chispas que suben y se apagan.
+  for (let i = 0; i < 2; i++) {
+    const phase = (now / 1500 + seed * 0.31 + i / 2) % 1;
+    context.fillStyle = `rgb(255 190 90 / ${(1 - phase).toFixed(2)})`;
+    context.fillRect(Math.round(x - 2 + i * 4 + Math.sin(phase * 5 + seed) * 2), Math.round(y - 9 - phase * 13), 1, 1);
   }
 }
 
@@ -199,6 +293,12 @@ function drawPerson(
   const width = PERSON_WIDTH * size;
   const height = PERSON_HEIGHT * size;
   const sprite = personSprite(person.id, person.sex, step, person.stage === 'elder');
+  if (person.activity === 'warm-up' && person.walking === 0) {
+    // Se sienta: no se le ven las piernas.
+    const seen = sprite.height - 3;
+    context.drawImage(sprite, 0, 0, sprite.width, seen, x - width / 2, y - seen * size + 1, width, seen * size);
+    return;
+  }
   context.drawImage(sprite, x - width / 2, y - height + 1 - bounce, width, height);
   if (person.activity === 'eat' && person.walking === 0) {
     // Se lleva una baya a la boca.
