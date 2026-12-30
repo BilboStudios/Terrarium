@@ -199,7 +199,7 @@ export const DEFAULT_CONFIG: Config = {
     warmScore: 55,
     sociabilityWeight: 0.3,
     hungerWeight: 0.6,
-    endChance: 0.05,
+    endChance: 0.15,
   },
   relations: { bondStart: 60, bondEnd: 35, nearby: 2, familiarity: 0.05 },
   dispute: { anger: 9 },
