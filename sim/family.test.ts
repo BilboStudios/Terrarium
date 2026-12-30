@@ -105,8 +105,16 @@ test('la población se renueva durante 100 años y los parentescos son correctos
     assert.equal(mother.sex, 'female');
     assert.equal(father.sex, 'male');
     assert.ok(!isCloseFamily(mother, father));
-    for (const parent of [mother, father]) assert.ok(ageInYears(parent, child.bornAt) >= 16);
+    for (const parent of [mother, father]) assert.ok(ageInYears(parent, child.bornAt) >= 18);
     assert.ok(ageInYears(mother, child.bornAt) <= DEFAULT_CONFIG.births.maxAge + 1);
+  }
+  // En todo el siglo, ninguna pareja ni embarazo de menores, ni parejas con demasiada diferencia de edad.
+  for (const { type, people, step } of world.events) {
+    if (type !== 'couple' && type !== 'pregnancy') continue;
+    const [a, b] = people.map((id) => everyone.get(id));
+    assert.ok(a && b);
+    assert.ok(ageInYears(a, step) >= 18 && ageInYears(b, step) >= 18);
+    if (type === 'couple') assert.ok(Math.abs(a.bornAt - b.bornAt) <= DEFAULT_CONFIG.couples.maxAgeGap * STEPS_PER_YEAR);
   }
 });
 
