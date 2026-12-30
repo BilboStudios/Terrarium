@@ -27,6 +27,12 @@ const esCause = (cause: string | null) => (cause === 'old-age' ? 'de vejez' : ca
 const esOrder = (order: number | undefined, what: string) => (order === 1 ? ` Es ${what} en el Terrario.` : '');
 
 const es: Record<string, Template[]> = {
+  'first-fire': [
+    (a) => ({
+      headline: `Se hizo la luz: primera hoguera`,
+      body: `${upper(a)} enciende la primera hoguera del Terrario. Las noches ya no serán tan oscuras.`,
+    }),
+  ],
   arrival: [
     (_a, _b, _c, { facts }) => ({
       headline: `${facts['count']} desconocidos y ningún plan`,
@@ -141,6 +147,12 @@ const enCause = (cause: string | null) => (cause === 'old-age' ? 'of old age' : 
 const enOrder = (order: number | undefined, what: string) => (order === 1 ? ` It is the first ${what} in the Terrarium.` : '');
 
 const en: Record<string, Template[]> = {
+  'first-fire': [
+    (a) => ({
+      headline: `Let there be light: the first bonfire`,
+      body: `${upper(a)} lights the first bonfire in the Terrarium. Nights will never be quite as dark.`,
+    }),
+  ],
   arrival: [
     (_a, _b, _c, { facts }) => ({
       headline: `${facts['count']} strangers, no plan`,
