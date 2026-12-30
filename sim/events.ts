@@ -6,6 +6,8 @@ export type EventType =
   | 'arrival'
   /** Se enciende la primera hoguera de este mundo. */
   | 'first-fire'
+  /** Una pareja termina su choza. El primero es quien puso la última rama. */
+  | 'hut'
   /** Alguien lleva tanto sin comer que su vida corre peligro. */
   | 'starving'
   /** Alguien muere. Su causa es el suceso que lo mató. */

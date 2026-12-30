@@ -1,6 +1,8 @@
 import type { Action } from './action.ts';
+import { buildHut } from './build-hut.ts';
 import { eat } from './eat.ts';
 import { gatherWood } from './gather-wood.ts';
+import { goHome } from './go-home.ts';
 import { lightFire } from './light-fire.ts';
 import { rest } from './rest.ts';
 import { searchFood } from './search-food.ts';
@@ -12,8 +14,10 @@ import { warmUp } from './warm-up.ts';
 
 /** Único punto de registro de las acciones. */
 export const ACTIONS: readonly Action[] = [
+  buildHut,
   eat,
   gatherWood,
+  goHome,
   lightFire,
   rest,
   searchFood,

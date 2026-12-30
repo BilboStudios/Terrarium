@@ -1,10 +1,13 @@
 import type { Camera, Size } from './camera.ts';
-import { clockAt, firesAt, foodAt, peopleAt, type Recording, type VisiblePerson, woodAt } from './recording.ts';
+import { clockAt, firesAt, foodAt, hutsAt, insideHuts, peopleAt, type Recording, type VisiblePerson, woodAt } from './recording.ts';
 import {
   BUSH_SIZE,
   bushSprite,
   createCanvas,
   flameSprite,
+  HUT_HEIGHT,
+  HUT_WIDTH,
+  hutSprite,
   infantSprite,
   logsSprite,
   PERSON_HEIGHT,
@@ -122,7 +125,21 @@ export class Scene {
       items.push({ y, draw: () => context.drawImage(logsSprite(), x - 6, y - 3) });
     }
     const people = peopleAt(this.#recording, time);
+    const huts = hutsAt(this.#recording, time);
+    const inside = insideHuts(this.#recording, huts, people);
+    const sheltered = new Set(inside.values());
+    const homes = huts.map(({ cell, progress }) => ({
+      x: (cell % width) * TILE + TILE / 2,
+      y: Math.floor(cell / width) * TILE + TILE - 5,
+      cell,
+      progress,
+    }));
+    for (const { x, y, progress } of homes) {
+      if (!visible(x, y) && !visible(x - TILE, y - HUT_HEIGHT) && !visible(x + TILE, y)) continue;
+      items.push({ y, draw: () => drawHut(context, hutSprite(progress), x, y) });
+    }
     for (const person of people) {
+      if (inside.has(person.id)) continue;
       const { x, y } = feetOf(person);
       if (!visible(x, y)) continue;
       items.push({ y, draw: () => drawPerson(context, person, x, y, time, now) });
@@ -133,7 +150,11 @@ export class Scene {
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.globalCompositeOperation = 'multiply';
     context.imageSmoothingEnabled = true;
-    const light = this.#paintLight(lightAt(clockAt(this.#recording, time).hour), view, fires, left, top, scale, now);
+    const lights = [
+      ...fires.map((fire) => ({ ...fire, size: 1 })),
+      ...homes.filter(({ cell }) => sheltered.has(cell)).map((home) => ({ ...home, size: 0.35 })),
+    ];
+    const light = this.#paintLight(lightAt(clockAt(this.#recording, time).hour), view, lights, left, top, scale, now);
     context.drawImage(light, 0, 0, light.width * LIGHT_SHRINK, light.height * LIGHT_SHRINK);
     context.globalCompositeOperation = 'source-over';
 
@@ -141,6 +162,13 @@ export class Scene {
     context.imageSmoothingEnabled = scale < 1;
     context.setTransform(scale, 0, 0, scale, -left * scale, -top * scale);
     for (const { x, y, cell } of fires) if (visible(x, y)) drawFlame(context, x, y, cell, now);
+
+    for (const { x, y, cell } of homes) {
+      if (!sheltered.has(cell) || !visible(x, y)) continue;
+      context.fillStyle = '#ffb347';
+      context.fillRect(x - 3, y - 7, 6, 6);
+      drawSnore(context, x + 6, y - HUT_HEIGHT + 6, cell, now);
+    }
 
     // La marca va encima de la luz, para que también se vea de noche.
     const chosen = people.find(({ id }) => id === selected);
@@ -176,11 +204,11 @@ export class Scene {
     this.#foodFrame = frame;
   }
 
-  /** La luz de la hora, con un claro alrededor de cada hoguera. */
+  /** La luz de la hora, con un claro alrededor de cada hoguera y de las chozas con gente dentro. */
   #paintLight(
     ambient: string,
     view: Size,
-    fires: ReadonlyArray<{ x: number; y: number; cell: number }>,
+    lights: ReadonlyArray<{ x: number; y: number; cell: number; size: number }>,
     left: number,
     top: number,
     scale: number,
@@ -195,9 +223,9 @@ export class Scene {
     context.fillStyle = ambient;
     context.fillRect(0, 0, width, height);
     context.globalCompositeOperation = 'lighter';
-    for (const { x, y, cell } of fires) {
+    for (const { x, y, cell, size } of lights) {
       const flicker = 1 + 0.03 * Math.sin(now / 170 + cell) + 0.02 * Math.sin(now / 67 + cell * 2);
-      const radius = (GLOW * flicker * scale) / LIGHT_SHRINK;
+      const radius = (GLOW * size * flicker * scale) / LIGHT_SHRINK;
       const cx = ((x - left) * scale) / LIGHT_SHRINK;
       const cy = ((y - 4 - top) * scale) / LIGHT_SHRINK;
       if (cx < -radius || cy < -radius || cx > width + radius || cy > height + radius) continue;
@@ -221,6 +249,12 @@ export class Scene {
       context.fillRect(x + 8 - length, y + 5 + (seed % 6), length * 2, 1);
     }
   }
+}
+
+function drawHut(context: CanvasRenderingContext2D, sprite: HTMLCanvasElement, x: number, y: number): void {
+  context.fillStyle = 'rgb(30 40 30 / 0.28)';
+  context.fillRect(x - 16, y - 2, 32, 5);
+  context.drawImage(sprite, x - HUT_WIDTH / 2, y - HUT_HEIGHT + 2);
 }
 
 function drawTree(context: CanvasRenderingContext2D, sprite: HTMLCanvasElement, x: number, y: number): void {
@@ -317,7 +351,7 @@ function drawInfant(context: CanvasRenderingContext2D, person: VisiblePerson, x:
   context.drawImage(infantSprite(person.id), Math.round(x) - 3, Math.round(y) - 9);
 }
 
-/** Tumbado, con una zeta que sube. */
+/** Tumbado y roncando. */
 function drawSleeper(context: CanvasRenderingContext2D, person: VisiblePerson, x: number, y: number, now: number): void {
   context.fillStyle = 'rgb(30 40 30 / 0.28)';
   context.fillRect(x - 7, y - 2, 14, 3);
@@ -329,7 +363,12 @@ function drawSleeper(context: CanvasRenderingContext2D, person: VisiblePerson, x
   const sprite = personSprite(person.id, person.sex, 0, person.stage === 'elder');
   context.drawImage(sprite, -width / 2, -height / 2, width, height);
   context.restore();
-  const phase = (now / 2400 + person.id * 0.37) % 1;
+  drawSnore(context, x, y, person.id, now);
+}
+
+/** Una zeta que sube y se apaga. */
+function drawSnore(context: CanvasRenderingContext2D, x: number, y: number, seed: number, now: number): void {
+  const phase = (now / 2400 + seed * 0.37) % 1;
   const left = Math.round(x - 5 + phase * 3);
   const top = Math.round(y - 12 - phase * 8);
   context.fillStyle = `rgb(255 255 255 / ${(1 - phase).toFixed(2)})`;

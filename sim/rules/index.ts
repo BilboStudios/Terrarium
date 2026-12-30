@@ -8,6 +8,7 @@ import { couples } from './couples.ts';
 import { dispute } from './dispute.ts';
 import { growBushes } from './grow-bushes.ts';
 import { growTrees } from './grow-trees.ts';
+import { huts } from './huts.ts';
 import { needs } from './needs.ts';
 import type { Rule } from './rule.ts';
 import { walk } from './walk.ts';
@@ -26,4 +27,5 @@ export const RULES: readonly Rule[] = [
   coexist,
   couples,
   births,
+  huts,
 ];
