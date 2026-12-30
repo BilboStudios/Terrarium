@@ -164,7 +164,7 @@ const en: Record<string, Template[]> = {
   death: [
     (a, _b, _c, { facts, cause }) => ({
       headline: `Farewell, ${a}`,
-      body: `Died ${enCause(cause)} aged ${facts['age']}. ${enChildren(facts['children'])}${enOrder(facts['order'], 'death')}`,
+      body: `Died ${enCause(cause)} at ${facts['age']}. ${enChildren(facts['children'])}${enOrder(facts['order'], 'death')}`,
     }),
     (a, _b, _c, { facts, cause }) => ({
       headline: `${upper(a)} dies aged ${facts['age']}`,

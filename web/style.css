@@ -72,7 +72,7 @@ h3 { margin-top: 14px; font-size: 18px; }
 .stories { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 24px 28px; }
 .stories article { scroll-margin: 60px; }
 .stories article:first-child { grid-column: 1 / -1; padding-bottom: 20px; border-bottom: 2px solid var(--ink); }
-.stories article:first-child h3 { font-size: clamp(30px, 7vw, 42px); }
+#paper .stories article:first-child h3 { font-size: clamp(30px, 7vw, 42px); }
 .portraits { height: 76px; margin-bottom: 10px; display: flex; align-items: flex-end; justify-content: center; gap: 4px; background: #a9c878; overflow: hidden; }
 .portraits canvas { image-rendering: pixelated; }
 #paper article footer { position: static; padding: 0; margin: 4px 0 0; justify-content: space-between; background: none; }

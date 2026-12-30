@@ -114,7 +114,7 @@ export class Newspaper {
     if (portraits.childElementCount) article.append(portraits);
 
     const headline = document.createElement('h3');
-    headline.textContent = text.headline;
+    headline.append(linkStory(text.headline, story));
     const body = document.createElement('p');
     body.append(linkStory(text.body, story));
     const { day } = clockAtStep(recording, story.step);
