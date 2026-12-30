@@ -1,6 +1,6 @@
 // Formato de un día grabado. Lo escribe herramientas/record.ts y la vista solo lo reproduce.
 
-export const RECORDING_VERSION = 4;
+export const RECORDING_VERSION = 5;
 
 export interface Recording {
   version: typeof RECORDING_VERSION;
@@ -13,6 +13,11 @@ export interface Recording {
   bushes: Array<{ cell: number; food: number }>;
   /** Cambios de comida: instante, arbusto y comida que queda. Por orden. */
   bushChanges: Array<[frame: number, bush: number, food: number]>;
+  trees: Array<{ cell: number; wood: number }>;
+  /** Cambios de leña: instante, árbol y ramas que quedan. Por orden. */
+  treeChanges: Array<[frame: number, tree: number, wood: number]>;
+  /** Hogueras: primer instante en el que arden y primero en el que ya no. Null si siguen encendidas al acabar. */
+  fires: Array<{ cell: number; from: number; to: number | null }>;
   people: RecordedPerson[];
   /** Sucesos destacados de la grabación y unos pocos anteriores, del más antiguo al más reciente. */
   news: NewsItem[];
@@ -109,12 +114,25 @@ function activityAt(activities: RecordedPerson['activities'], frame: number): Re
 
 /** Comida de cada arbusto en un instante. */
 export function foodAt(recording: Recording, time: number): number[] {
-  const food = recording.bushes.map((bush) => bush.food);
-  for (const [frame, bush, left] of recording.bushChanges) {
+  return amountsAt(recording.bushes.map(({ food }) => food), recording.bushChanges, time);
+}
+
+/** Leña de cada árbol en un instante. */
+export function woodAt(recording: Recording, time: number): number[] {
+  return amountsAt(recording.trees.map(({ wood }) => wood), recording.treeChanges, time);
+}
+
+function amountsAt(amounts: number[], changes: Recording['bushChanges'], time: number): number[] {
+  for (const [frame, index, left] of changes) {
     if (frame > time) break;
-    food[bush] = left;
+    amounts[index] = left;
   }
-  return food;
+  return amounts;
+}
+
+/** Hogueras encendidas en un instante. */
+export function firesAt(recording: Recording, time: number): Recording['fires'] {
+  return recording.fires.filter(({ from, to }) => from <= time && (to === null || time < to));
 }
 
 /** Momento de un paso del mundo, para fechar sucesos. */

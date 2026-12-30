@@ -4,7 +4,7 @@ import { STEPS_PER_YEAR } from '../sim/clock.ts';
 import { DEFAULT_CONFIG } from '../sim/config.ts';
 import { advance, createWorld } from '../sim/world.ts';
 import { PHRASES } from '../web/news.ts';
-import { foodAt, peopleAt } from '../web/recording.ts';
+import { firesAt, foodAt, peopleAt, woodAt } from '../web/recording.ts';
 import { NEWS_INTEREST, record } from './record.ts';
 
 test('la grabación reproduce lo mismo que la simulación', () => {
@@ -13,13 +13,15 @@ test('la grabación reproduce lo mismo que la simulación', () => {
   for (const { bushes } of [recorded.map, world.map]) for (const bush of bushes) bush.food = 0;
   const recording = record(recorded, DEFAULT_CONFIG, 200);
   assert.equal(recording.frames, 201);
-  for (const frame of [0, 1, 99, 200]) {
+  for (const frame of [0, 1, 99, 130, 200]) {
     advance(world, DEFAULT_CONFIG, frame - world.step);
     assert.deepEqual(
       peopleAt(recording, frame).map(({ id, x, y, activity }) => [id, y * world.map.width + x, activity]),
       world.people.map(({ id, cell, activity }) => [id, cell, activity]),
     );
     assert.deepEqual(foodAt(recording, frame), world.map.bushes.map((bush) => bush.food));
+    assert.deepEqual(woodAt(recording, frame), world.trees.map((tree) => tree.wood));
+    assert.deepEqual(firesAt(recording, frame).map(({ cell }) => cell), world.fires.map(({ cell }) => cell));
   }
 });
 

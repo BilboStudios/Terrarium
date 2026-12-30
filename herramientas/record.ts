@@ -24,12 +24,17 @@ export function record(world: World, config: Config, steps: number): Recording {
     map: { width, height, water: WATER, terrain },
     bushes: bushes.map(({ cell, food }) => ({ cell, food })),
     bushChanges: [],
+    trees: world.trees.map(({ cell, wood }) => ({ cell, wood })),
+    treeChanges: [],
+    fires: [],
     people: [],
     news: [],
   };
   const startStep = world.step;
   const people = new Map<number, RecordedPerson>();
   const food = bushes.map((bush) => bush.food);
+  const wood = world.trees.map((tree) => tree.wood);
+  const burning = new Map<number, Recording['fires'][number]>();
   for (let frame = 0; frame <= steps; frame++) {
     if (frame > 0) advance(world, config, 1);
     for (const resident of world.people) {
@@ -52,6 +57,23 @@ export function record(world: World, config: Config, steps: number): Recording {
       food[i] = bush.food;
       recording.bushChanges.push([frame, i, bush.food]);
     });
+    world.trees.forEach((tree, i) => {
+      if (tree.wood === wood[i]) return;
+      wood[i] = tree.wood;
+      recording.treeChanges.push([frame, i, tree.wood]);
+    });
+    const lit = new Set(world.fires.map(({ cell }) => cell));
+    for (const [cell, fire] of burning) {
+      if (lit.has(cell)) continue;
+      fire.to = frame;
+      burning.delete(cell);
+    }
+    for (const cell of lit) {
+      if (burning.has(cell)) continue;
+      const fire = { cell, from: frame, to: null };
+      burning.set(cell, fire);
+      recording.fires.push(fire);
+    }
   }
   recording.news = latestNews(world, startStep);
   return recording;

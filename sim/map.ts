@@ -25,6 +25,13 @@ export function isWalkable(map: WorldMap, cell: number): boolean {
   return map.terrain[cell] === GRASS;
 }
 
+/** Casillas entre dos puntos, contando las diagonales como una. */
+export function distanceBetweenCells({ width }: Pick<WorldMap, 'width'>, a: number, b: number): number {
+  const dx = Math.abs((a % width) - (b % width));
+  const dy = Math.abs(Math.floor(a / width) - Math.floor(b / width));
+  return Math.max(dx, dy);
+}
+
 /** Casillas vecinas en horizontal y vertical, siempre en el mismo orden. */
 export function neighbours(width: number, height: number, cell: number): number[] {
   const x = cell % width;
