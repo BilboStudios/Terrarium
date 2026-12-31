@@ -46,6 +46,7 @@ const es: CardTexts = {
       'go-home': 'Vuelve a casa.',
       'light-fire': 'Enciende una hoguera.',
       'warm-up': 'Pasa el rato en la hoguera.',
+      arrive: 'Llega de fuera.',
       rest: 'Descansa.',
       'search-food': 'Va a buscar comida.',
       'seek-company': `Busca la compañía de ${withOther}.`,
@@ -71,6 +72,8 @@ const es: CardTexts = {
         return affinity >= 20 ? 'Le importa y pasa hambre.' : generosity >= HIGH ? `Es generos${o} y le ve pasar hambre.` : 'Le ve pasar hambre.';
       case 'stroll':
         return courage >= HIGH ? 'Le gusta explorar.' : 'No necesita nada más ahora.';
+      case 'arrive':
+        return 'Aquí no conoce a nadie todavía.';
       case 'gather-wood':
         return 'La leña sirve para el fuego y para construir.';
       case 'build-hut':
@@ -110,6 +113,7 @@ const en: CardTexts = {
       'go-home': 'Going home.',
       'light-fire': 'Lighting a bonfire.',
       'warm-up': 'By the bonfire.',
+      arrive: 'Arriving from afar.',
       rest: 'Resting.',
       'search-food': 'Going to look for food.',
       'seek-company': `Looking for ${withOther}’s company.`,
@@ -134,6 +138,8 @@ const en: CardTexts = {
         return affinity >= 20 ? 'Cares about them, and they’re hungry.' : generosity >= HIGH ? 'Generous, and sees them going hungry.' : 'Sees them going hungry.';
       case 'stroll':
         return courage >= HIGH ? 'Likes exploring.' : 'Needs nothing else right now.';
+      case 'arrive':
+        return 'Doesn’t know anybody here yet.';
       case 'gather-wood':
         return 'Wood is good for fires and for building.';
       case 'build-hut':

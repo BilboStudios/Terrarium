@@ -82,7 +82,8 @@ export function lifeStories(world: World): PersonFile[] {
     const news = toNews(world, event, refs);
     for (const id of concerned) {
       const file = files.get(id);
-      if (file && !dead.has(id) && file.bornAt <= event.step) file.events.push(news);
+      // Un hijo puede nacer cuando su padre ya ha muerto, y sigue siendo su hijo.
+      if (file && (!dead.has(id) || event.type === 'birth') && file.bornAt <= event.step) file.events.push(news);
     }
     if (event.type === 'death') dead.add(first);
   }

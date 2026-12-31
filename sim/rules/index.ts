@@ -12,6 +12,7 @@ import { huts } from './huts.ts';
 import { needs } from './needs.ts';
 import { nicknames } from './nicknames.ts';
 import type { Rule } from './rule.ts';
+import { strangers } from './strangers.ts';
 import { walk } from './walk.ts';
 
 /** Único punto de registro de las reglas. Se ejecutan en este orden. */
@@ -30,4 +31,5 @@ export const RULES: readonly Rule[] = [
   births,
   huts,
   nicknames,
+  strangers,
 ];

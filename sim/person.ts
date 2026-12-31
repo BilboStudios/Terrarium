@@ -69,10 +69,21 @@ export function createSettlers(random: RandomState, config: Config, map: WorldMa
     }
   }
   const cells = [...camp];
-  return Array.from({ length: count }, (_, i) => ({
-    id: i + 1,
+  return Array.from({ length: count }, (_, i) =>
+    createAdult(random, { id: i + 1, step: 0, minAge, maxAge }, () => randomPick(random, cells)),
+  );
+}
+
+/** Alguien que llega de fuera: cansado, con algo de hambre y sin conocer a nadie. */
+export function createAdult(
+  random: RandomState,
+  { id, step, minAge, maxAge }: { id: number; step: number; minAge: number; maxAge: number },
+  pickCell: () => number,
+): Person {
+  return {
+    id,
     sex: randomChance(random, 0.5) ? 'female' : 'male',
-    bornAt: -randomInt(random, minAge * STEPS_PER_YEAR, (maxAge + 1) * STEPS_PER_YEAR - 1),
+    bornAt: step - randomInt(random, minAge * STEPS_PER_YEAR, (maxAge + 1) * STEPS_PER_YEAR - 1),
     mother: null,
     father: null,
     partner: null,
@@ -85,9 +96,8 @@ export function createSettlers(random: RandomState, config: Config, map: WorldMa
       courage: randomInt(random, 0, 100),
       temper: randomInt(random, 0, 100),
     },
-    cell: randomPick(random, cells),
+    cell: pickCell(),
     path: [],
-    // El mundo empieza a medianoche: llegan cansados y con algo de hambre.
     hunger: randomInt(random, 0, 40),
     tiredness: randomInt(random, 50, 90),
     wood: 0,
@@ -96,5 +106,5 @@ export function createSettlers(random: RandomState, config: Config, map: WorldMa
     decision: null,
     target: null,
     relations: [],
-  }));
+  };
 }

@@ -44,9 +44,15 @@ export interface Life {
   events: NewsItem[];
 }
 
-/** Reconstruye cómo era su vida en un paso del mundo. Null si todavía no había nacido. */
+/** Paso en el que llegó de fuera, o -Infinity si ya estaba o nació aquí. */
+function arrivalOf({ id, events }: PersonFile): number {
+  const arrival = events.find(({ type, people }) => type === 'strangers' && people.some((person) => person.id === id));
+  return arrival?.step ?? -Infinity;
+}
+
+/** Reconstruye cómo era su vida en un paso del mundo. Null si todavía no había nacido o llegado. */
 export function lifeAt(person: PersonFile, step: number): Life | null {
-  if (person.bornAt > step) return null;
+  if (person.bornAt > step || arrivalOf(person) > step) return null;
   const events = person.events.filter((event) => event.step <= step);
   const bonds = new Map<number, { type: string; other: PersonRef }>();
   const life: Life = { partner: null, children: [], friends: [], enemies: [], death: null, events };

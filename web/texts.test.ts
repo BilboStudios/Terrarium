@@ -35,6 +35,10 @@ test('los sucesos se cuentan en los dos idiomas', () => {
   const item = { ...birth, people: [...birth.people] };
   assert.equal(plain(describe(item, 'es', 0) ?? ''), 'Nace el 9, hijo de la 2 y del 1');
   assert.equal(plain(describe(item, 'en', 0) ?? ''), 'No. 9 is born, son of no. 2 and no. 1');
+  const strangers = (count: number, language: 'es' | 'en') => plain(describe({ ...item, type: 'strangers', people: item.people.slice(0, count) }, language, 0) ?? '');
+  assert.equal(strangers(3, 'es'), 'Llegan tres forasteros: el 9, la 2 y el 1');
+  assert.equal(strangers(1, 'es'), 'Llega un forastero: el 9');
+  assert.equal(strangers(2, 'en'), 'Two strangers arrive: no. 9 and no. 2');
   assert.equal(describe({ ...item, type: 'nuevo' }, 'es', 0), null);
 });
 

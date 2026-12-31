@@ -17,6 +17,12 @@ const el = (person: Participant | undefined) => person?.name ?? 'alguien';
 
 const es: Phrases = {
   arrival: () => 'Llega un grupo de desconocidos',
+  strangers: (people) => {
+    const kind = people.every(({ male }) => !male) ? 'forastera' : 'forastero';
+    const names = people.map(el);
+    if (names.length === 1) return `Llega ${kind === 'forastera' ? 'una' : 'un'} ${kind}: ${names[0]}`;
+    return `Llegan ${names.length === 2 ? 'dos' : names.length === 3 ? 'tres' : names.length} ${kind}s: ${names.slice(0, -1).join(', ')} y ${names.at(-1)}`;
+  },
   'first-fire': ([a]) => `${el(a)} enciende la primera hoguera`,
   hut: ([a, b]) => `${el(a)}${b ? ` y ${el(b)} estrenan` : ' estrena'} choza`,
   nickname: ([a, b]) => `${el(b)} le pone mote a ${a?.number}: «${a?.nickname}», ${a?.reason}`,
@@ -36,6 +42,11 @@ const no = (person: Participant | undefined) => person?.name ?? 'someone';
 
 const en: Phrases = {
   arrival: () => 'A group of strangers arrives',
+  strangers: (people) => {
+    const names = people.map(no);
+    if (names.length === 1) return `A stranger arrives: ${names[0]}`;
+    return `${names.length === 2 ? 'Two' : names.length === 3 ? 'Three' : names.length} strangers arrive: ${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+  },
   'first-fire': ([a]) => `${no(a)} lights the first bonfire`,
   hut: ([a, b]) => `${no(a)}${b ? ` and ${no(b)} finish their` : ` finishes ${a?.male ? 'his' : 'her'}`} hut`,
   nickname: ([a, b]) => `${no(b)} gives ${a?.number} a nickname: “${a?.nickname}”, ${a?.reason}`,
