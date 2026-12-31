@@ -1,4 +1,5 @@
 import { findEvent, type WorldEvent } from '../sim/events.ts';
+import type { Person } from '../sim/person.ts';
 import type { World } from '../sim/world.ts';
 import { PERSON_VERSION, type PersonFile, type PersonRef } from '../web/person.ts';
 import type { NewsItem } from '../web/recording.ts';
@@ -27,7 +28,13 @@ function causeOf(world: World, { cause, people }: WorldEvent): string | null {
 }
 
 export function peopleRefs(world: World): Map<number, PersonRef> {
-  return new Map([...world.people, ...world.dead].map(({ id, sex }) => [id, { id, sex }]));
+  return new Map([...world.people, ...world.dead].map((person) => [person.id, toRef(world, person)]));
+}
+
+export function toRef(world: World, { id, sex, nickname }: Person): PersonRef {
+  if (!nickname) return { id, sex };
+  const { merit, variant, event } = nickname;
+  return { id, sex, nickname: { merit, variant, since: findEvent(world, event).step } };
 }
 
 /** La ficha de todos los que viven o han vivido. */
@@ -39,13 +46,13 @@ export function lifeStories(world: World): PersonFile[] {
     if (b === null) return;
     for (const [from, to] of [[a, b], [b, a]] as const) relatives.set(from, (relatives.get(from) ?? new Set()).add(to));
   };
-  for (const { id, sex, bornAt, mother, father, traits } of [...world.people, ...world.dead]) {
+  for (const person of [...world.people, ...world.dead]) {
+    const { id, bornAt, mother, father, traits } = person;
     link(id, mother);
     link(id, father);
     files.set(id, {
       version: PERSON_VERSION,
-      id,
-      sex,
+      ...toRef(world, person),
       bornAt,
       mother: refs.get(mother ?? 0) ?? null,
       father: refs.get(father ?? 0) ?? null,

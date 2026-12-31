@@ -8,6 +8,8 @@ export type EventType =
   | 'first-fire'
   /** Una pareja termina su choza. El primero es quien puso la última rama. */
   | 'hut'
+  /** El segundo le pone un mote al primero. Su causa es lo último que hizo para ganárselo. */
+  | 'nickname'
   /** Alguien lleva tanto sin comer que su vida corre peligro. */
   | 'starving'
   /** Alguien muere. Su causa es el suceso que lo mató. */

@@ -1,4 +1,5 @@
 // Las frases del periódico. Puede exagerar el tono, pero solo contar lo que trae la noticia: nunca inventar hechos.
+import { contract, MERIT_REASONS, nameOf, nicknameOf, numberOf, upperFirst } from './names.ts';
 import type { Story } from './paper.ts';
 import type { PersonRef } from './person.ts';
 import type { Language } from './texts.ts';
@@ -11,7 +12,7 @@ export interface Article {
 type Template = (a: string, b: string, c: string, story: Story) => Article;
 
 const male = (person: PersonRef | undefined) => person?.sex === 'male';
-const upper = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+const upper = upperFirst;
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
 /** Elige según la causa de una enemistad: pelea que perdió, pelea que ganó o ninguna. */
@@ -26,7 +27,27 @@ const esDays = (n: number) => (n === 0 ? 'menos de un día' : plural(n, 'día', 
 const esCause = (cause: string | null) => (cause === 'old-age' ? 'de vejez' : cause === 'starving' ? 'de hambre' : 'por causas sin aclarar');
 const esOrder = (order: number | undefined, what: string) => (order === 1 ? ` Es ${what} en el Terrario.` : '');
 
+/** Quien estrena mote: su número de siempre, el mote y el motivo. */
+function namesake({ people: [person], step }: Story, language: Language) {
+  if (!person) return { number: '', nickname: '', reason: '' };
+  return {
+    number: numberOf(person, language),
+    nickname: nicknameOf(person, step, language) ?? '',
+    reason: MERIT_REASONS[language][person.nickname?.merit ?? ''] ?? '',
+  };
+}
+
 const es: Record<string, Template[]> = {
+  nickname: [
+    (_a, b, _c, story) => ({
+      headline: `Ya nadie dirá «${namesake(story, 'es').number}»`,
+      body: `${upper(b)} ha empezado a llamarle ${namesake(story, 'es').nickname}, ${namesake(story, 'es').reason}. Y se le ha quedado.`,
+    }),
+    (_a, b, _c, story) => ({
+      headline: `Mote nuevo: ${namesake(story, 'es').nickname}`,
+      body: `Se lo ha ganado ${namesake(story, 'es').number} ${namesake(story, 'es').reason}. La idea ha sido de ${b}.`,
+    }),
+  ],
   hut: [
     (a, b, _c, { facts, people }) => ({
       headline: `Se acabó dormir al raso`,
@@ -65,7 +86,7 @@ const es: Record<string, Template[]> = {
   ],
   death: [
     (a, _b, _c, { facts, cause }) => ({
-      headline: `Adiós ${/^el /.test(a) ? 'al' : 'a la'} ${a.slice(3)}`,
+      headline: `Adiós a ${a}`,
       body: `Ha muerto ${esCause(cause)} a los ${facts['age']} años. ${esChildren(facts['children'])}${esOrder(facts['order'], 'la primera muerte')}`,
     }),
     (a, _b, _c, { facts, cause }) => ({
@@ -73,7 +94,7 @@ const es: Record<string, Template[]> = {
       body: `Se ha ido ${esCause(cause)}. ${esChildren(facts['children'])}${esOrder(facts['order'], 'la primera muerte')} Las bayas siguen creciendo.`,
     }),
     (a, _b, _c, { facts, cause }) => ({
-      headline: `El Terrario pierde ${/^el /.test(a) ? 'al' : 'a la'} ${a.slice(3)}`,
+      headline: `El Terrario pierde a ${a}`,
       body: `Tenía ${facts['age']} años y ha muerto ${esCause(cause)}. ${esChildren(facts['children'])}`,
     }),
   ],
@@ -157,6 +178,16 @@ const enCause = (cause: string | null) => (cause === 'old-age' ? 'of old age' : 
 const enOrder = (order: number | undefined, what: string) => (order === 1 ? ` It is the first ${what} in the Terrarium.` : '');
 
 const en: Record<string, Template[]> = {
+  nickname: [
+    (_a, b, _c, story) => ({
+      headline: `Nobody will say “${namesake(story, 'en').number}” again`,
+      body: `${upper(b)} started using the name ${namesake(story, 'en').nickname}, ${namesake(story, 'en').reason}. It stuck.`,
+    }),
+    (_a, b, _c, story) => ({
+      headline: `New nickname: ${namesake(story, 'en').nickname}`,
+      body: `It belongs to ${namesake(story, 'en').number}, ${namesake(story, 'en').reason}. The idea came from ${b}.`,
+    }),
+  ],
   hut: [
     (a, b, _c, { facts, people }) => ({
       headline: `No more sleeping rough`,
@@ -283,15 +314,13 @@ const en: Record<string, Template[]> = {
 
 export const ARTICLES: Record<Language, Record<string, Template[]>> = { es, en };
 
-/** Escribe una noticia. Null si no hay plantilla para ese tipo de suceso. */
-export function writeArticle(story: Story, language: Language): Article | null {
+/** Escribe una noticia con los nombres marcados. `now` es cuando se publica. Null si no hay plantilla para ese suceso. */
+export function writeArticle(story: Story, language: Language, now: number): Article | null {
   const templates = ARTICLES[language][story.type];
   const template = templates?.[story.turn % templates.length];
   if (!template) return null;
-  const [a = '', b = '', c = ''] = story.people.map(({ id, sex }) =>
-    language === 'en' ? `no. ${id}` : `${sex === 'male' ? 'el' : 'la'} ${id}`,
-  );
+  const [a = '', b = '', c = ''] = story.people.map((person) => nameOf(person, now, language));
   const { headline, body } = template(a, b, c, story);
-  const tidy = (text: string) => (language === 'es' ? text.replace(/\b(de|a) el (?=\d)/gi, (_, word: string) => `${word}l `) : text).trim();
-  return { headline: upper(tidy(headline)), body: upper(tidy(body)) };
+  const tidy = (text: string) => upperFirst((language === 'es' ? contract(text) : text).trim());
+  return { headline: tidy(headline), body: tidy(body) };
 }

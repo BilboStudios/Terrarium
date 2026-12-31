@@ -10,6 +10,7 @@ import { growBushes } from './grow-bushes.ts';
 import { growTrees } from './grow-trees.ts';
 import { huts } from './huts.ts';
 import { needs } from './needs.ts';
+import { nicknames } from './nicknames.ts';
 import type { Rule } from './rule.ts';
 import { walk } from './walk.ts';
 
@@ -28,4 +29,5 @@ export const RULES: readonly Rule[] = [
   couples,
   births,
   huts,
+  nicknames,
 ];

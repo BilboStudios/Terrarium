@@ -8,6 +8,7 @@ export * from './family.ts';
 export * from './fires.ts';
 export * from './huts.ts';
 export * from './map.ts';
+export * from './nicknames.ts';
 export * from './path.ts';
 export * from './person.ts';
 export * from './random.ts';

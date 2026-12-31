@@ -226,7 +226,7 @@ function start(initialSite: Site, days: Days, firstRecording: Recording, firstSt
 
   let shownNews = '';
   function updateNews(): void {
-    const items = recording.news.filter((item) => item.step <= step && describe(item, language) !== null).slice(-NEWS_SHOWN);
+    const items = recording.news.filter((item) => item.step <= step && describe(item, language, step) !== null).slice(-NEWS_SHOWN);
     const key = language + items.map((item) => `${item.step}${item.type}${item.people[0]?.id}`).join();
     if (key === shownNews) return;
     shownNews = key;
@@ -236,7 +236,7 @@ function start(initialSite: Site, days: Days, firstRecording: Recording, firstSt
         const row = document.createElement('li');
         const when = document.createElement('small');
         when.textContent = TEXTS[language].date(year, day);
-        row.append(when, linkPeople(describe(item, language) ?? ''));
+        row.append(when, linkPeople(describe(item, language, step) ?? ''));
         return row;
       }),
     );

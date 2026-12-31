@@ -5,7 +5,7 @@ import { isAdult, isInfant } from '../sim/family.ts';
 import { WATER } from '../sim/map.ts';
 import { ageInYears, type Person } from '../sim/person.ts';
 import { advance, type World } from '../sim/world.ts';
-import { peopleRefs, toNews } from './people.ts';
+import { peopleRefs, toNews, toRef } from './people.ts';
 import { type LifeStage, type NewsItem, type RecordedPerson, type Recording, RECORDING_VERSION } from '../web/recording.ts';
 
 export const NEWS_INTEREST = 40;
@@ -95,6 +95,12 @@ export function record(world: World, config: Config, steps: number): Recording {
       burning.set(cell, fire);
       recording.fires.push(fire);
     }
+  }
+  // Los motes se apuntan al final, con el momento en que se los pusieron.
+  for (const resident of [...world.people, ...world.dead]) {
+    const { nickname } = toRef(world, resident);
+    const person = people.get(resident.id);
+    if (person && nickname) person.nickname = nickname;
   }
   recording.news = latestNews(world, startStep);
   return recording;

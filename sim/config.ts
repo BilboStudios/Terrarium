@@ -1,5 +1,6 @@
 // Números ajustables de la simulación. Los tiempos van en pasos de 10 minutos.
 
+import type { Merit } from './nicknames.ts';
 import type { TreeConfig } from './trees.ts';
 
 export interface MapConfig {
@@ -166,6 +167,12 @@ export interface Config {
     nurseCost: number;
     adoptionRadius: number;
   };
+  nicknames: {
+    /** Personas vivas que pueden tener un mote por el mismo motivo. */
+    variants: number;
+    /** Cuántas veces hay que hacerlo o vivirlo para ganárselo. En `old`, la edad. */
+    needed: Record<Merit, number>;
+  };
   ageing: { startAge: number; maxAge: number };
   rest: { score: number; endChance: number };
   stroll: { score: number; courageWeight: number; radius: number };
@@ -261,6 +268,24 @@ export const DEFAULT_CONFIG: Config = {
     nurseHunger: 40,
     nurseCost: 10,
     adoptionRadius: 8,
+  },
+  nicknames: {
+    variants: 3,
+    needed: {
+      fire: 1,
+      roof: 1,
+      firstborn: 1,
+      bones: 1,
+      kids: 4,
+      breakups: 2,
+      gifts: 3,
+      forgiving: 3,
+      old: 70,
+      fights: 5,
+      losses: 5,
+      loved: 6,
+      hated: 6,
+    },
   },
   ageing: { startAge: 45, maxAge: 95 },
   rest: { score: 22, endChance: 0.1 },

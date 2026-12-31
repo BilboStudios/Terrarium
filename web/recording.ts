@@ -1,5 +1,7 @@
 // Formato de un día grabado. Lo escribe herramientas/record.ts y la vista solo lo reproduce.
 
+import type { PersonRef } from './person.ts';
+
 export const RECORDING_VERSION = 6;
 
 export interface Recording {
@@ -36,12 +38,10 @@ export interface NewsItem {
   type: string;
   /** Tipo del suceso que lo causó. Si fue una pelea que ganó el protagonista, `won-dispute`. */
   cause: string | null;
-  people: Array<{ id: number; sex: 'female' | 'male' }>;
+  people: PersonRef[];
 }
 
-export interface RecordedPerson {
-  id: number;
-  sex: 'female' | 'male';
+export interface RecordedPerson extends PersonRef {
   stage: LifeStage;
   /** Primer instante en el que aparece. */
   from: number;

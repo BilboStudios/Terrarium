@@ -1,5 +1,6 @@
 // Lo que cuenta la ficha de un habitante, sin tocar la página: textos en cada idioma.
-import type { Life, PersonFile } from './person.ts';
+import { contract, nameOf, nicknameOf, numberOf, plain, upperFirst } from './names.ts';
+import type { Life, PersonFile, PersonRef } from './person.ts';
 import type { Doing } from './recording.ts';
 import type { Language } from './texts.ts';
 
@@ -7,7 +8,6 @@ type Sex = PersonFile['sex'];
 type Trait = keyof PersonFile['traits'];
 
 interface CardTexts {
-  name(id: number, sex: Sex): string;
   age(years: number): string;
   died(years: number, cause: string | null, sex: Sex): string;
   /** Rasgo muy alto o muy bajo. */
@@ -24,7 +24,6 @@ const LOW = 35;
 const hungry = (hunger = 0) => (hunger >= 90 ? 2 : hunger >= 50 ? 1 : 0);
 
 const es: CardTexts = {
-  name: (id, sex) => `${sex === 'male' ? 'El' : 'La'} ${id}`,
   age: (years) => (years < 1 ? 'Menos de un año' : years === 1 ? '1 año' : `${years} años`),
   died: (years, cause, sex) =>
     `${sex === 'male' ? 'Muerto' : 'Muerta'} a los ${years} ${years === 1 ? 'año' : 'años'}${cause === 'old-age' ? ', de vejez' : cause === 'starving' ? ', de hambre' : ''}`,
@@ -91,7 +90,6 @@ const es: CardTexts = {
 };
 
 const en: CardTexts = {
-  name: (id) => `No. ${id}`,
   age: (years) => (years < 1 ? 'Under a year old' : years === 1 ? '1 year old' : `${years} years old`),
   died: (years, cause) =>
     `Died aged ${years}${cause === 'old-age' ? ', of old age' : cause === 'starving' ? ', of hunger' : ''}`,
@@ -158,6 +156,8 @@ export const CARD_TEXTS: Record<Language, CardTexts> = { es, en };
 
 export interface CardLines {
   name: string;
+  /** Su número, si el nombre es un mote. */
+  number: string | null;
   age: string;
   character: string;
   doing: string | null;
@@ -169,7 +169,7 @@ export function cardLines(
   person: PersonFile,
   life: Life,
   doing: Doing | null,
-  other: { id: number; sex: Sex } | null,
+  other: PersonRef | null,
   step: number,
   stepsPerYear: number,
   language: Language,
@@ -181,20 +181,20 @@ export function cardLines(
     return value >= HIGH || value <= LOW ? [texts.trait(trait, value >= HIGH, person.sex)] : [];
   });
   const character = marked.length ? marked.join(', ') : texts.balanced;
-  const otherName = other && lowerFirst(texts.name(other.id, other.sex));
+  const otherName = other && nameOf(other, step, language);
+  const doingText = shownText(texts.doing(doing?.activity ?? null, otherName), language);
   const shown = life.death ? null : doing;
   return {
-    name: texts.name(person.id, person.sex),
+    name: upperFirst(plain(nameOf(person, step, language))),
+    number: nicknameOf(person, step, language) === null ? null : upperFirst(plain(numberOf(person, language))),
     age: life.death ? texts.died(years, life.death.cause, person.sex) : texts.age(years),
     character: character.charAt(0).toUpperCase() + character.slice(1),
-    doing: shown && contract(texts.doing(shown.activity, otherName)),
+    doing: shown && doingText,
     why: shown && texts.why(shown.activity, shown.reasons, person.sex),
   };
 }
 
 /** Nombres seguidos, con mayúscula solo en el primero. */
-export const listNames = (names: readonly string[]) => names.map((name, i) => (i ? lowerFirst(name) : name)).join(', ');
+export const listNames = (names: readonly string[]) => upperFirst(names.join(', '));
 
-const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
-/** "de el" y "a el" se contraen. En inglés no aparecen. */
-const contract = (text: string) => text.replace(/\bde el (?=\d)/, 'del ').replace(/\ba el (?=\d)/, 'al ');
+const shownText = (text: string, language: Language) => upperFirst(language === 'es' ? contract(text) : text);

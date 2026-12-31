@@ -90,5 +90,5 @@ test('un mundo anterior gana árboles sin perder nada', () => {
   assert.deepEqual(fires, []);
   assert.deepEqual(after.map, before.map);
   assert.deepEqual(after.events, before.events);
-  assert.deepEqual(after.people, before.people.map((person: object) => ({ ...person, wood: 0 })));
+  assert.partialDeepStrictEqual(after.people, before.people.map((person: object) => ({ ...person, wood: 0 })));
 });

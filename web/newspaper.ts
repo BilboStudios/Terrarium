@@ -103,7 +103,7 @@ export class Newspaper {
 
   #story(paper: Paper, story: Story): HTMLElement | null {
     const { recording, language, visible } = this.#moment();
-    const text = writeArticle(story, language);
+    const text = writeArticle(story, language, paper.publishedAt);
     if (!text) return null;
     const article = document.createElement('article');
     article.id = `story-${story.event}`;
@@ -114,9 +114,9 @@ export class Newspaper {
     if (portraits.childElementCount) article.append(portraits);
 
     const headline = document.createElement('h3');
-    headline.append(linkStory(text.headline, story));
+    headline.append(linkPeople(text.headline));
     const body = document.createElement('p');
-    body.append(linkStory(text.body, story));
+    body.append(linkPeople(text.body));
     const { day } = clockAtStep(recording, story.step);
     const foot = document.createElement('footer');
     foot.append(link(paperAddress(paper.year, story.event), TEXTS[language].day(day)));
@@ -133,21 +133,6 @@ export class Newspaper {
     article.append(headline, body, foot);
     return article;
   }
-}
-
-/** Enlaza a su ficha a los protagonistas. Los demás números de la frase son edades o cantidades. */
-function linkStory(text: string, story: Story): DocumentFragment {
-  const fragment = document.createDocumentFragment();
-  const names = story.people.map(({ id }) => id).join('|');
-  if (!names) {
-    fragment.append(text);
-    return fragment;
-  }
-  // El nombre siempre va precedido de su artículo o de "no.".
-  for (const part of text.split(new RegExp(`((?:\\b(?:el|la|del|al)|\\bno\\.) (?:${names})\\b(?! años))`, 'gi'))) {
-    fragment.append(/^(?:el|la|del|al|no\.) \d+$/i.test(part) ? linkPeople(part) : part);
-  }
-  return fragment;
 }
 
 function portraitsOf({ type, people, facts }: Story): HTMLCanvasElement[] {

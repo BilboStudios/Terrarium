@@ -46,6 +46,11 @@ const MIGRATIONS: readonly Migration[] = [
   },
   // 8 → 9: las parejas construyen chozas. Nadie tiene todavía.
   (state) => ({ ...state, huts: [] }),
+  // 9 → 10: se ganan motes. Nadie tiene todavía.
+  (state) => {
+    const change = (person: SavedState) => ({ ...person, nickname: null });
+    return { ...state, people: mapPeople(state, change), dead: mapPeople(state, change, 'dead') };
+  },
 ];
 
 function mapPeople(
