@@ -65,6 +65,7 @@ test('solo enciende hogueras un adulto con leña, de noche, acompañado y lejos 
   person.bornAt = bornAt;
   lightFire.step(person, world, config);
   assert.equal(world.fires.length, 1);
+  assert.notEqual(world.fires[0]?.cell, person.cell, 'no se queda dentro del fuego');
   assert.equal(person.wood, 0);
   person.wood = 4;
   assert.ok(!can(), 'junto a otra');

@@ -13,6 +13,7 @@ const al = (person: Participant) => `a ${el(person)}`.replace('a el ', 'al ');
 const es: Phrases = {
   arrival: () => 'Llega un grupo de desconocidos',
   'first-fire': ([a]) => `${el(a)} enciende la primera hoguera`,
+  hut: ([a, b]) => `${el(a)}${b ? ` y ${el(b)} estrenan` : ' estrena'} choza`,
   birth: ([a, b, c]) => `Nace ${el(a)}, ${isMale(a) ? 'hijo' : 'hija'} ${del(b)} y ${del(c)}`,
   death: ([a], cause) => `Muere ${el(a)}${cause === 'old-age' ? ', de vejez' : cause === 'starving' ? ', de hambre' : ''}`,
   couple: ([a, b]) => `${el(a)} y ${el(b)} ya son pareja`,
@@ -30,6 +31,7 @@ const no = (person: Participant) => (person ? `no. ${person.id}` : 'someone');
 const en: Phrases = {
   arrival: () => 'A group of strangers arrives',
   'first-fire': ([a]) => `${no(a)} lights the first bonfire`,
+  hut: ([a, b]) => `${no(a)}${b ? ` and ${no(b)} finish their` : ` finishes ${isMale(a) ? 'his' : 'her'}`} hut`,
   birth: ([a, b, c]) => `${no(a)} is born, ${isMale(a) ? 'son' : 'daughter'} of ${no(b)} and ${no(c)}`,
   death: ([a], cause) => `${no(a)} dies${cause === 'old-age' ? ' of old age' : cause === 'starving' ? ' of hunger' : ''}`,
   couple: ([a, b]) => `${no(a)} and ${no(b)} are now a couple`,

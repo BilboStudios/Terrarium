@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { clampCamera, panCamera, zoomCamera } from './camera.ts';
-import { clockAt, firesAt, foodAt, parseRecording, peopleAt, type Recording, woodAt } from './recording.ts';
+import { clockAt, firesAt, foodAt, hutsAt, insideHuts, parseRecording, peopleAt, type Recording, woodAt } from './recording.ts';
 
 const recording: Recording = {
-  version: 5,
+  version: 6,
   startStep: 144 * 24 + 144 + 87,
   frames: 4,
   time: { minutesPerStep: 10, daysPerYear: 24 },
@@ -14,6 +14,9 @@ const recording: Recording = {
   trees: [{ cell: 2, wood: 6 }],
   treeChanges: [[2, 0, 5]],
   fires: [{ cell: 6, from: 1, to: 3 }],
+  hutWood: 4,
+  huts: [{ cell: 3, wood: 2, from: 1, to: null }],
+  hutChanges: [[2, 0, 4]],
   people: [
     { id: 1, sex: 'female', stage: 'adult', from: 0, cells: [0, 5, 5, 4], activities: [[0, 'stroll', null, {}], [2, 'eat', null, { hunger: 60 }]] },
     { id: 2, sex: 'male', stage: 'child', from: 2, cells: [3], activities: [] },
@@ -38,6 +41,14 @@ test('sabe la comida y la fecha de cada instante', () => {
 test('sabe qué hogueras arden y cuánta leña queda', () => {
   assert.deepEqual([0, 1, 2.5, 3].map((time) => firesAt(recording, time).length), [0, 1, 1, 0]);
   assert.deepEqual([woodAt(recording, 1), woodAt(recording, 2)], [[6], [5]]);
+});
+
+test('sabe cómo van las chozas y quién duerme dentro', () => {
+  assert.deepEqual([0, 1, 2].map((time) => hutsAt(recording, time)), [[], [{ cell: 3, progress: 0.5 }], [{ cell: 3, progress: 1 }]]);
+  const person = { id: 7, sex: 'male', stage: 'adult', x: 3, y: 0, walking: 0, activity: 'sleep' } as const;
+  const people = [person, { ...person, id: 8, activity: 'stroll' }, { ...person, id: 9, x: 2 }, { ...person, id: 10, stage: 'infant', activity: 'carried' } as const];
+  assert.deepEqual([...insideHuts(recording, hutsAt(recording, 2), people).keys()], [7, 10]);
+  assert.equal(insideHuts(recording, hutsAt(recording, 1), people).size, 0, 'a medio hacer no da cobijo');
 });
 
 test('rechaza grabaciones de otra versión', () => {

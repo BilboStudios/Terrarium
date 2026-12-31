@@ -89,6 +89,23 @@ export interface Config {
     hungerWeight: number;
     endChance: number;
   };
+  huts: {
+    /** Leña que hace falta para una choza y la mínima que merece la pena llevar. */
+    woodNeeded: number;
+    minWood: number;
+    buildScore: number;
+    /** Casillas que se está dispuesto a andar hasta la choza. */
+    radius: number;
+    /** Casillas en las que se busca sitio, y separación entre puertas. */
+    siteRadius: number;
+    spacing: number;
+    /** Casillas a las que otra choza anima a construir a su lado. */
+    neighbourRadius: number;
+    /** Ganas de dormir en casa, además del cansancio. */
+    homeBonus: number;
+    /** Con más hambre que esta no se vuelve a casa: antes hay que cenar. */
+    maxHunger: number;
+  };
   relations: {
     /** Afinidad a la que empieza y a la que se acaba una amistad. Las enemistades usan las mismas en negativo. */
     bondStart: number;
@@ -132,6 +149,8 @@ export interface Config {
     pregnancyDays: number;
     /** Probabilidad diaria de embarazo sin nada de hambre. Con hambre baja muy deprisa. */
     chancePerDay: number;
+    /** Cuánto se multiplica si la familia tiene choza. */
+    homeFactor: number;
     maxAge: number;
     /** Años entre un hijo y el siguiente embarazo. */
     restYears: number;
@@ -203,6 +222,17 @@ export const DEFAULT_CONFIG: Config = {
     hungerWeight: 0.6,
     endChance: 0.15,
   },
+  huts: {
+    woodNeeded: 24,
+    minWood: 2,
+    buildScore: 45,
+    radius: 30,
+    siteRadius: 10,
+    spacing: 4,
+    neighbourRadius: 30,
+    homeBonus: 80,
+    maxHunger: 45,
+  },
   relations: { bondStart: 60, bondEnd: 35, nearby: 2, familiarity: 0.05 },
   dispute: { anger: 9 },
   shareFood: {
@@ -223,7 +253,7 @@ export const DEFAULT_CONFIG: Config = {
     endChance: 0.1,
   },
   couples: { minAffinity: 25, maxAgeGap: 15, breakAffinity: 0, partnerBonus: 30, familyBonus: 40 },
-  births: { pregnancyDays: 18, chancePerDay: 0.042, maxAge: 45, restYears: 2 },
+  births: { pregnancyDays: 18, chancePerDay: 0.042, homeFactor: 1.4, maxAge: 45, restYears: 2 },
   childhood: {
     infantYears: 3,
     adultAge: 18,

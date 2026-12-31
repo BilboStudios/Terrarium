@@ -4,6 +4,8 @@ export const TILE = 16;
 export const PERSON_WIDTH = 10;
 export const PERSON_HEIGHT = 14;
 export const BUSH_SIZE = 16;
+export const HUT_WIDTH = 38;
+export const HUT_HEIGHT = 34;
 export const TREE_WIDTH = 26;
 export const TREE_HEIGHT = 34;
 
@@ -216,4 +218,47 @@ export function logsSprite(): HTMLCanvasElement {
     cache.set('logs', sprite);
   }
   return sprite;
+}
+
+/** Una choza según lo avanzada que va: ramas en el suelo, el armazón, medio techo o terminada. */
+export function hutSprite(progress: number): HTMLCanvasElement {
+  const stage = progress >= 1 ? 3 : progress >= 0.6 ? 2 : progress >= 0.25 ? 1 : 0;
+  const key = `hut${stage}`;
+  let sprite = cache.get(key);
+  if (!sprite) {
+    const rows = Array.from({ length: HUT_HEIGHT - 2 }, (_, y) =>
+      Array.from({ length: HUT_WIDTH - 2 }, (_, x) => hutPixel(x, y, stage)).join(''),
+    );
+    const palette = { a: '#e3bd6a', b: '#c99a4b', c: '#a1753a', w: '#96633f', v: '#7a4d33', p: '#8a5a3a', k: '#2f2029' };
+    sprite = paint(rows, palette);
+    cache.set(key, sprite);
+  }
+  return sprite;
+}
+
+function hutPixel(x: number, y: number, stage: number): string {
+  const middle = 17.5;
+  const side = Math.abs(x - middle);
+  const eaves = 19;
+  if (stage === 0) {
+    // Un montón de ramas donde irá.
+    if (y >= 28 && side < 11 - (31 - y) * 2) return (x + y) % 3 === 0 ? 'v' : 'p';
+    return '.';
+  }
+  // El techo de paja, que se abre hacia abajo con el borde deshilachado.
+  const slope = 2.5 + y * 0.82;
+  const thatched = stage === 3 || (stage === 2 && x < middle);
+  if (thatched && y < eaves + ((x * 5) % 3) && side < slope) {
+    const light = x * 0.6 + y + ((x * 3 + y) % 4);
+    return y % 6 === 5 ? 'c' : light < 20 ? 'a' : light < 33 ? 'b' : 'c';
+  }
+  if (y < eaves + 1) return Math.abs(side - slope + 1) < 1 || (y > 3 && y % 8 === 7 && side < slope) ? 'p' : '.';
+  if (side >= 14) return '.';
+  if (stage === 3) {
+    if (side < 4 && y >= 21) return 'k';
+    if (side < 5 && y >= 20) return 'p';
+    return x % 4 === 0 ? 'v' : 'w';
+  }
+  if (stage === 2 && x < middle - 4) return x % 4 === 0 ? 'v' : 'w';
+  return side >= 12 || (side >= 4 && side < 5.5) ? 'p' : '.';
 }

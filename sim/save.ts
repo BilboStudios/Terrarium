@@ -44,6 +44,8 @@ const MIGRATIONS: readonly Migration[] = [
     });
     return { ...state, trees, fires: [], people: mapPeople(state, change), dead: mapPeople(state, change, 'dead') };
   },
+  // 8 → 9: las parejas construyen chozas. Nadie tiene todavía.
+  (state) => ({ ...state, huts: [] }),
 ];
 
 function mapPeople(

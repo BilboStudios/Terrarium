@@ -43,6 +43,8 @@ const es: CardTexts = {
     const phrases: Record<string, string> = {
       eat: 'Come bayas.',
       'gather-wood': 'Va a por leña.',
+      'build-hut': 'Construye su choza.',
+      'go-home': 'Vuelve a casa.',
       'light-fire': 'Enciende una hoguera.',
       'warm-up': 'Pasa el rato en la hoguera.',
       rest: 'Descansa.',
@@ -71,7 +73,11 @@ const es: CardTexts = {
       case 'stroll':
         return courage >= HIGH ? 'Le gusta explorar.' : 'No necesita nada más ahora.';
       case 'gather-wood':
-        return 'Quiere leña para la noche.';
+        return 'La leña sirve para el fuego y para construir.';
+      case 'build-hut':
+        return 'Quiere un techo para su familia.';
+      case 'go-home':
+        return 'Es de noche y prefiere dormir a cubierto.';
       case 'light-fire':
         return 'Se hace de noche y hay gente cerca.';
       case 'warm-up':
@@ -101,7 +107,9 @@ const en: CardTexts = {
     const withOther = other ?? 'someone';
     const phrases: Record<string, string> = {
       eat: 'Eating berries.',
-      'gather-wood': 'Collecting firewood.',
+      'gather-wood': 'Collecting wood.',
+      'build-hut': 'Building a hut.',
+      'go-home': 'Going home.',
       'light-fire': 'Lighting a bonfire.',
       'warm-up': 'By the bonfire.',
       rest: 'Resting.',
@@ -129,7 +137,11 @@ const en: CardTexts = {
       case 'stroll':
         return courage >= HIGH ? 'Likes exploring.' : 'Needs nothing else right now.';
       case 'gather-wood':
-        return 'Wants firewood for the night.';
+        return 'Wood is good for fires and for building.';
+      case 'build-hut':
+        return 'Wants a roof for the family.';
+      case 'go-home':
+        return 'It’s night, and a roof beats the grass.';
       case 'light-fire':
         return 'It’s getting dark and there are people around.';
       case 'warm-up':

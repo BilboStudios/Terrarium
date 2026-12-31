@@ -1,6 +1,6 @@
 // Formato de un día grabado. Lo escribe herramientas/record.ts y la vista solo lo reproduce.
 
-export const RECORDING_VERSION = 5;
+export const RECORDING_VERSION = 6;
 
 export interface Recording {
   version: typeof RECORDING_VERSION;
@@ -18,6 +18,12 @@ export interface Recording {
   treeChanges: Array<[frame: number, tree: number, wood: number]>;
   /** Hogueras: primer instante en el que arden y primero en el que ya no. Null si siguen encendidas al acabar. */
   fires: Array<{ cell: number; from: number; to: number | null }>;
+  /** Leña que lleva una choza terminada. */
+  hutWood: number;
+  /** Chozas: primer instante en el que están y primero en el que ya no. Null si siguen al acabar. */
+  huts: Array<{ cell: number; wood: number; from: number; to: number | null }>;
+  /** Cambios de leña de cada choza: instante, choza y leña puesta. Por orden. */
+  hutChanges: Array<[frame: number, hut: number, wood: number]>;
   people: RecordedPerson[];
   /** Sucesos destacados de la grabación y unos pocos anteriores, del más antiguo al más reciente. */
   news: NewsItem[];
@@ -128,6 +134,33 @@ function amountsAt(amounts: number[], changes: Recording['bushChanges'], time: n
     amounts[index] = left;
   }
   return amounts;
+}
+
+export interface VisibleHut {
+  cell: number;
+  /** De 0, recién empezada, a 1, terminada. */
+  progress: number;
+}
+
+/** Chozas que hay en un instante. */
+export function hutsAt(recording: Recording, time: number): VisibleHut[] {
+  const wood = amountsAt(recording.huts.map((hut) => hut.wood), recording.hutChanges, time);
+  return recording.huts.flatMap(({ cell, from, to }, i) =>
+    from <= time && (to === null || time < to) ? [{ cell, progress: Math.min(1, (wood[i] ?? 0) / recording.hutWood) }] : [],
+  );
+}
+
+/** Quiénes duermen dentro de una choza, con los bebés que tengan en brazos. Se identifican por su número. */
+export function insideHuts(recording: Recording, huts: readonly VisibleHut[], people: readonly VisiblePerson[]): Map<number, number> {
+  const { width } = recording.map;
+  const built = new Set(huts.filter(({ progress }) => progress === 1).map(({ cell }) => cell));
+  const cellOf = ({ x, y }: VisiblePerson) => y * width + x;
+  const occupied = new Set(people.filter((p) => p.activity === 'sleep' && p.walking === 0 && built.has(cellOf(p))).map(cellOf));
+  return new Map(
+    people
+      .filter((p) => (p.activity === 'sleep' || p.stage === 'infant') && p.walking === 0 && occupied.has(cellOf(p)))
+      .map((p) => [p.id, cellOf(p)]),
+  );
 }
 
 /** Hogueras encendidas en un instante. */

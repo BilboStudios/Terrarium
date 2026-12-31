@@ -27,6 +27,9 @@ export function record(world: World, config: Config, steps: number): Recording {
     trees: world.trees.map(({ cell, wood }) => ({ cell, wood })),
     treeChanges: [],
     fires: [],
+    hutWood: config.huts.woodNeeded,
+    huts: [],
+    hutChanges: [],
     people: [],
     news: [],
   };
@@ -34,6 +37,7 @@ export function record(world: World, config: Config, steps: number): Recording {
   const people = new Map<number, RecordedPerson>();
   const food = bushes.map((bush) => bush.food);
   const wood = world.trees.map((tree) => tree.wood);
+  const standing = new Map<number, { index: number; wood: number }>();
   const burning = new Map<number, Recording['fires'][number]>();
   for (let frame = 0; frame <= steps; frame++) {
     if (frame > 0) advance(world, config, 1);
@@ -62,6 +66,23 @@ export function record(world: World, config: Config, steps: number): Recording {
       wood[i] = tree.wood;
       recording.treeChanges.push([frame, i, tree.wood]);
     });
+    const huts = new Map(world.huts.map((hut) => [hut.cell, hut.wood]));
+    for (const [cell, { index }] of standing) {
+      if (huts.has(cell)) continue;
+      const fallen = recording.huts[index];
+      if (fallen) fallen.to = frame;
+      standing.delete(cell);
+    }
+    for (const [cell, wood] of huts) {
+      const known = standing.get(cell);
+      if (!known) {
+        standing.set(cell, { index: recording.huts.length, wood });
+        recording.huts.push({ cell, wood, from: frame, to: null });
+      } else if (known.wood !== wood) {
+        known.wood = wood;
+        recording.hutChanges.push([frame, known.index, wood]);
+      }
+    }
     const lit = new Set(world.fires.map(({ cell }) => cell));
     for (const [cell, fire] of burning) {
       if (lit.has(cell)) continue;

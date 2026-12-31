@@ -27,6 +27,16 @@ const esCause = (cause: string | null) => (cause === 'old-age' ? 'de vejez' : ca
 const esOrder = (order: number | undefined, what: string) => (order === 1 ? ` Es ${what} en el Terrario.` : '');
 
 const es: Record<string, Template[]> = {
+  hut: [
+    (a, b, _c, { facts, people }) => ({
+      headline: `Se acabó dormir al raso`,
+      body: `${upper(a)}${people[1] ? ` y ${b} han` : ' ha'} terminado una choza. ${facts['order'] === 1 ? 'Es la primera del Terrario.' : `Es la número ${facts['order']} de esta sociedad.`}`,
+    }),
+    (a, b, _c, { facts, people }) => ({
+      headline: `Choza nueva para ${a}${people[1] ? ` y ${b}` : ''}`,
+      body: `Está hecha rama a rama. ${facts['order'] === 1 ? 'Es la primera del Terrario.' : `Ya se han construido ${facts['order']}.`}`,
+    }),
+  ],
   'first-fire': [
     (a) => ({
       headline: `Se hizo la luz: primera hoguera`,
@@ -147,6 +157,16 @@ const enCause = (cause: string | null) => (cause === 'old-age' ? 'of old age' : 
 const enOrder = (order: number | undefined, what: string) => (order === 1 ? ` It is the first ${what} in the Terrarium.` : '');
 
 const en: Record<string, Template[]> = {
+  hut: [
+    (a, b, _c, { facts, people }) => ({
+      headline: `No more sleeping rough`,
+      body: `${upper(a)}${people[1] ? ` and ${b} have` : ' has'} finished a hut. ${facts['order'] === 1 ? 'It is the first in the Terrarium.' : `It is number ${facts['order']} in this society.`}`,
+    }),
+    (a, b, _c, { facts, people }) => ({
+      headline: `A new hut for ${a}${people[1] ? ` and ${b}` : ''}`,
+      body: `Built branch by branch. ${facts['order'] === 1 ? 'It is the first in the Terrarium.' : `That makes ${facts['order']} so far.`}`,
+    }),
+  ],
   'first-fire': [
     (a) => ({
       headline: `Let there be light: the first bonfire`,
