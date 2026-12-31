@@ -2,6 +2,7 @@ import { STEPS_PER_YEAR } from './clock.ts';
 import type { Config } from './config.ts';
 import type { Decision } from './decision.ts';
 import { isWalkable, neighbours, type WorldMap } from './map.ts';
+import type { Nickname } from './nicknames.ts';
 import { randomChance, randomInt, randomPick, type RandomState } from './random.ts';
 import type { Relation } from './relations.ts';
 
@@ -23,6 +24,8 @@ export interface Person {
   pregnancy: { since: number; father: number; fatherTraits: Traits; event: number } | null;
   /** Quien lleva en brazos a un bebé. */
   carer: number | null;
+  /** Null si aún no se ha ganado ninguno. */
+  nickname: Nickname | null;
   traits: Traits;
   /** Casilla en la que está. */
   cell: number;
@@ -75,6 +78,7 @@ export function createSettlers(random: RandomState, config: Config, map: WorldMa
     partner: null,
     pregnancy: null,
     carer: null,
+    nickname: null,
     traits: {
       sociability: randomInt(random, 0, 100),
       generosity: randomInt(random, 0, 100),

@@ -9,7 +9,7 @@ import { RULES } from './rules/index.ts';
 import { plantTrees, type Tree } from './trees.ts';
 
 /** Versión de la forma del estado. Al cambiarla, añade la migración en `save.ts`. */
-export const WORLD_VERSION = 9;
+export const WORLD_VERSION = 10;
 
 /** Todo el estado del mundo. Solo contiene datos que se pueden guardar como JSON. */
 export interface World {

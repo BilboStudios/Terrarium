@@ -120,5 +120,5 @@ test('un mundo anterior sigue igual, todavía sin chozas', () => {
   const { version: previous, ...before } = JSON.parse(text);
   assert.ok(version > previous);
   assert.deepEqual(none, []);
-  assert.deepEqual(after, before);
+  assert.partialDeepStrictEqual(after, before);
 });

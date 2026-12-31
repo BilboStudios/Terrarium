@@ -23,18 +23,31 @@ const lines = (step: number, activity: string | null, reasons = {}, language: 'e
 test('explica qué hace y por qué', () => {
   assert.deepEqual(lines(0, 'share-food', { affinity: 40, generosity: 50, hunger: 80 }), {
     name: 'La 4',
+    number: null,
     age: '30 años',
     character: 'Sociable, tranquila',
-    doing: 'Lleva comida al 7.',
+    doing: 'Lleva comida al {7|7}.',
     why: 'Le importa y pasa hambre.',
   });
-  assert.equal(lines(0, 'seek-company').doing, 'Busca la compañía del 7.');
+  assert.equal(lines(0, 'seek-company').doing, 'Busca la compañía del {7|7}.');
   assert.equal(lines(0, 'search-food', { hunger: 95 }).why, 'Tiene muchísima hambre.');
-  assert.equal(lines(0, 'share-food', {}, 'en').doing, 'Taking food to no. 7.');
+  assert.equal(lines(0, 'share-food', {}, 'en').doing, 'Taking food to {7|no. 7}.');
   assert.deepEqual([lines(0, null).doing, lines(0, null).why], ['Está sin hacer nada.', null]);
 });
 
 test('de los muertos cuenta cómo acabaron, no qué hacen', () => {
   const { age, doing, why } = lines(900, 'eat');
   assert.deepEqual([age, doing, why], ['Muerta a los 35 años, de vejez', null, null]);
+});
+
+test('con mote, el número pasa a segundo plano', () => {
+  const nickname = { merit: 'gifts', variant: 0, since: 10 };
+  const card = (step: number) => {
+    const named = { ...person, nickname };
+    const life = lifeAt(named, step);
+    assert.ok(life);
+    return cardLines(named, life, null, null, step, YEAR, 'es');
+  };
+  assert.deepEqual([card(9).name, card(9).number], ['La 4', null]);
+  assert.deepEqual([card(10).name, card(10).number], ['Manos Llenas', 'La 4']);
 });

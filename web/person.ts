@@ -6,6 +6,8 @@ export const PERSON_VERSION = 1;
 export interface PersonRef {
   id: number;
   sex: 'female' | 'male';
+  /** Su mote y el paso desde el que lo tiene. Falta si no se ha ganado ninguno. */
+  nickname?: { merit: string; variant: number; since: number };
 }
 
 export interface PersonFile extends PersonRef {

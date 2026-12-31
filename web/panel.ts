@@ -1,21 +1,25 @@
-import { cardLines, CARD_TEXTS, listNames } from './card.ts';
+import { cardLines, listNames } from './card.ts';
 import { fetchJson } from './days.ts';
 import { element } from './dom.ts';
+import { nameOf, splitNames } from './names.ts';
 import { describe } from './news.ts';
 import { lifeAt, parsePerson, personFile, type PersonFile, type PersonRef } from './person.ts';
 import { clockAtStep, doingAt, type Recording } from './recording.ts';
 import { type Language, TEXTS } from './texts.ts';
 
-/** Convierte en enlaces a su ficha los números de habitante de una frase. */
+/** Pone en la página una frase con los nombres enlazados a su ficha. */
 export function linkPeople(text: string): DocumentFragment {
   const fragment = document.createDocumentFragment();
-  for (const part of text.split(/(\d+)/)) {
-    if (/^\d+$/.test(part)) {
-      const link = document.createElement('a');
-      link.href = `#${part}`;
-      link.textContent = part;
-      fragment.append(link);
-    } else if (part) fragment.append(part);
+  for (const { text: part, id } of splitNames(text)) {
+    if (id === null) {
+      fragment.append(part);
+      continue;
+    }
+    const link = document.createElement('a');
+    link.href = `#${id}`;
+    // Que el número no se quede solo al cambiar de línea.
+    link.textContent = part.replace(/ (?=\d)/g, '\u00a0');
+    fragment.append(link);
   }
   return fragment;
 }
@@ -75,7 +79,7 @@ export class CardPanel {
     this.#write([language, person.id, life.events.length, ...Object.values(lines)].join('|'), () => {
       const texts = TEXTS[language];
       element('card-name', HTMLElement).textContent = lines.name;
-      element('card-age', HTMLElement).textContent = lines.age;
+      element('card-age', HTMLElement).textContent = lines.number ? `${lines.number} · ${lines.age}` : lines.age;
       element('card-character', HTMLElement).textContent = lines.character;
       const doingLine = element('card-doing', HTMLElement);
       doingLine.replaceChildren(linkPeople(lines.doing ?? ''));
@@ -99,15 +103,13 @@ export class CardPanel {
           const term = document.createElement('dt');
           term.textContent = label;
           const value = document.createElement('dd');
-          const names = people.map(({ id, sex }) => CARD_TEXTS[language].name(id, sex));
-          // Que el número no se quede solo al cambiar de línea.
-          value.append(linkPeople(listNames(names).replace(/ (?=\d)/g, '\u00a0')));
+          value.append(linkPeople(listNames(people.map((ref) => nameOf(ref, step, language)))));
           return [term, value];
         }),
       );
       element('card-life', HTMLElement).replaceChildren(
         ...life.events.flatMap((event) => {
-          const text = describe(event, language);
+          const text = describe(event, language, step);
           if (text === null) return [];
           const { year, day } = clockAtStep(recording, event.step);
           const row = document.createElement('li');

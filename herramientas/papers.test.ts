@@ -5,6 +5,7 @@ import { DEFAULT_CONFIG } from '../sim/config.ts';
 import { ageInYears } from '../sim/person.ts';
 import { advance, createWorld } from '../sim/world.ts';
 import type { Story } from '../web/paper.ts';
+import { plain } from '../web/names.ts';
 import { ARTICLES, writeArticle } from '../web/paper-texts.ts';
 import { papers } from './papers.ts';
 
@@ -12,6 +13,7 @@ const LANGUAGES = ['es', 'en'] as const;
 const world = createWorld(1, DEFAULT_CONFIG);
 advance(world, DEFAULT_CONFIG, 40 * STEPS_PER_YEAR + 500);
 const issues = papers(world);
+const publishedAt = new Map(issues.flatMap((paper) => paper.stories.map((story) => [story, paper.publishedAt])));
 const stories = issues.flatMap((paper) => paper.stories);
 
 test('sale un número por cada año completo, siempre igual', () => {
@@ -53,9 +55,9 @@ test('ningún número de una noticia es inventado', () => {
     const { facts, people } = story;
     const known = new Set([...people.map(({ id }) => id), ...Object.values(facts), (facts['ageA'] ?? 0) + (facts['ageB'] ?? 0)]);
     for (const language of LANGUAGES) {
-      const article = writeArticle(story, language);
+      const article = writeArticle(story, language, publishedAt.get(story) ?? 0);
       assert.ok(article);
-      const text = `${article.headline} ${article.body}`;
+      const text = plain(`${article.headline} ${article.body}`);
       for (const number of text.match(/\d+/g) ?? []) assert.ok(known.has(Number(number)), `${number} en: ${text}`);
       assert.doesNotMatch(text, /undefined|NaN|null|\b(de|a) el \d/i);
     }
@@ -70,5 +72,5 @@ test('las plantillas no se repiten seguidas y existen en los dos idiomas', () =>
     if (templates.length > 1) turns.forEach((turn, i) => assert.notEqual(turn, turns[i - 1], type));
   }
   const empty: Story = { event: 1, step: 0, type: 'nuevo', cause: null, people: [], turn: 0, facts: {} };
-  assert.equal(writeArticle(empty, 'es'), null);
+  assert.equal(writeArticle(empty, 'es', 0), null);
 });

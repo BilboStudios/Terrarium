@@ -49,6 +49,10 @@ export function papers(world: World): Paper[] {
     for (const story of stories) {
       story.turn = turns.get(story.type) ?? 0;
       turns.set(story.type, story.turn + 1);
+      // Los motes de después no cambian lo ya publicado.
+      story.people = story.people.map(({ id, sex, nickname }) =>
+        nickname && nickname.since <= publishedAt ? { id, sex, nickname } : { id, sex },
+      );
     }
     const alive = everyone.filter((p) => p.bornAt < publishedAt && !('diedAt' in p && p.diedAt < publishedAt));
     const count = figures[i] ?? { births: 0, deaths: 0, couples: 0 };

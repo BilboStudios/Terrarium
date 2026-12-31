@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { plain, splitNames } from './names.ts';
 import { describe, PHRASES } from './news.ts';
 import { chooseLanguage, TEXTS } from './texts.ts';
 
@@ -32,7 +33,29 @@ test('los sucesos se cuentan en los dos idiomas', () => {
     people: [{ id: 9, sex: 'male' }, { id: 2, sex: 'female' }, { id: 1, sex: 'male' }],
   } as const;
   const item = { ...birth, people: [...birth.people] };
-  assert.equal(describe(item, 'es'), 'Nace el 9, hijo de la 2 y del 1');
-  assert.equal(describe(item, 'en'), 'No. 9 is born, son of no. 2 and no. 1');
-  assert.equal(describe({ ...item, type: 'nuevo' }, 'es'), null);
+  assert.equal(plain(describe(item, 'es', 0) ?? ''), 'Nace el 9, hijo de la 2 y del 1');
+  assert.equal(plain(describe(item, 'en', 0) ?? ''), 'No. 9 is born, son of no. 2 and no. 1');
+  assert.equal(describe({ ...item, type: 'nuevo' }, 'es', 0), null);
+});
+
+test('el mote sustituye al número desde que se lo ponen, y sigue llevando a su ficha', () => {
+  const people = [
+    { id: 9, sex: 'male', nickname: { merit: 'fire', variant: 0, since: 100 } },
+    { id: 2, sex: 'female', nickname: { merit: 'gifts', variant: 1, since: 300 } },
+  ] as const;
+  const item = { step: 50, type: 'separation', cause: null, people: [...people] };
+  const says = (now: number, language: 'es' | 'en') => plain(describe(item, language, now) ?? '');
+  assert.equal(says(99, 'es'), 'El 9 deja a la 2');
+  assert.equal(says(100, 'es'), 'El del Fuego deja a la 2');
+  assert.equal(says(300, 'es'), 'El del Fuego deja a Migas');
+  assert.equal(says(300, 'en'), 'First Spark leaves Crumbs');
+  assert.deepEqual(splitNames(describe(item, 'es', 300) ?? ''), [
+    { text: 'El del Fuego', id: 9 },
+    { text: ' deja a ', id: null },
+    { text: 'Migas', id: 2 },
+  ]);
+  const birth = { ...item, type: 'birth', people: [{ id: 5, sex: 'female' }, people[1], people[0]] } as const;
+  assert.equal(plain(describe({ ...birth, people: [...birth.people] }, 'es', 400) ?? ''), 'Nace la 5, hija de Migas y del del Fuego');
+  const naming = { step: 100, type: 'nickname', cause: null, people: [...people] };
+  assert.equal(plain(describe(naming, 'es', 400) ?? ''), 'Migas le pone mote al 9: «el del Fuego», por encender la primera hoguera');
 });
