@@ -27,6 +27,12 @@ const esDays = (n: number) => (n === 0 ? 'menos de un día' : plural(n, 'día', 
 const esCause = (cause: string | null) => (cause === 'old-age' ? 'de vejez' : cause === 'starving' ? 'de hambre' : 'por causas sin aclarar');
 const esOrder = (order: number | undefined, what: string) => (order === 1 ? ` Es ${what} en el Terrario.` : '');
 
+/** "a, b y c", sin los que falten. */
+function list(names: string[], and: string): string {
+  const present = names.filter(Boolean);
+  return present.length < 2 ? (present[0] ?? '') : `${present.slice(0, -1).join(', ')} ${and} ${present.at(-1)}`;
+}
+
 /** Quien estrena mote: su número de siempre, el mote y el motivo. */
 function namesake({ people: [person], step }: Story, language: Language) {
   if (!person) return { number: '', nickname: '', reason: '' };
@@ -38,6 +44,16 @@ function namesake({ people: [person], step }: Story, language: Language) {
 }
 
 const es: Record<string, Template[]> = {
+  strangers: [
+    (a, b, c, { people }) => ({
+      headline: people.length > 1 ? `Caras nuevas en el Terrario` : `Una cara nueva en el Terrario`,
+      body: `${upper(list([a, b, c], 'y'))} ${people.length > 1 ? 'han llegado andando' : 'ha llegado andando'} desde fuera del mapa. Qué hay allí, no consta.`,
+    }),
+    (a, b, c, { people }) => ({
+      headline: people.length > 1 ? `Llegan de fuera y no conocen a nadie` : `Llega de fuera y no conoce a nadie`,
+      body: `Hay sitio para ${list([a, b, c], 'y')}. Bayas, ya veremos.`,
+    }),
+  ],
   nickname: [
     (_a, b, _c, story) => ({
       headline: `Ya nadie dirá «${namesake(story, 'es').number}»`,
@@ -178,6 +194,16 @@ const enCause = (cause: string | null) => (cause === 'old-age' ? 'of old age' : 
 const enOrder = (order: number | undefined, what: string) => (order === 1 ? ` It is the first ${what} in the Terrarium.` : '');
 
 const en: Record<string, Template[]> = {
+  strangers: [
+    (a, b, c, { people }) => ({
+      headline: people.length > 1 ? `New faces in the Terrarium` : `A new face in the Terrarium`,
+      body: `${upper(list([a, b, c], 'and'))} ${people.length > 1 ? 'have' : 'has'} walked in from beyond the map. What lies out there is not on record.`,
+    }),
+    (a, b, c, { people }) => ({
+      headline: people.length > 1 ? `In from outside, and they know nobody` : `In from outside, knowing nobody`,
+      body: `There is room for ${list([a, b, c], 'and')}. Berries, we shall see.`,
+    }),
+  ],
   nickname: [
     (_a, b, _c, story) => ({
       headline: `Nobody will say “${namesake(story, 'en').number}” again`,

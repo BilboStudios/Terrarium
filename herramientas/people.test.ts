@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { STEPS_PER_YEAR } from '../sim/clock.ts';
 import { DEFAULT_CONFIG } from '../sim/config.ts';
+import { recordEvent } from '../sim/events.ts';
 import { advance, createWorld } from '../sim/world.ts';
 import { PHRASES } from '../web/news.ts';
 import { lifeAt } from '../web/person.ts';
@@ -43,4 +44,28 @@ test('no cuenta nada que todavía no haya ocurrido', () => {
 test('todo lo que aparece en una vida tiene su frase', () => {
   const types = new Set(stories.flatMap(({ events }) => events.map(({ type }) => type)));
   for (const type of types) for (const phrases of Object.values(PHRASES)) assert.ok(phrases[type], type);
+});
+
+test('un forastero no aparece antes de llegar', () => {
+  const arrival = world.events.find(({ type }) => type === 'strangers');
+  assert.ok(arrival);
+  const file = stories.find(({ id }) => id === arrival.people[0]);
+  assert.ok(file && file.bornAt < arrival.step);
+  assert.equal(lifeAt(file, arrival.step - 1), null);
+  assert.equal(lifeAt(file, arrival.step)?.events.length, 1);
+});
+
+test('un hijo que nace cuando su padre ya ha muerto también sale en su ficha', () => {
+  const small = createWorld(1, DEFAULT_CONFIG);
+  const [mother, father, baby] = small.people;
+  assert.ok(mother && father && baby);
+  Object.assign(baby, { mother: mother.id, father: father.id, bornAt: 20 });
+  small.people = small.people.filter((person) => person !== father);
+  small.dead.push({ ...father, diedAt: 10 });
+  small.step = 10;
+  recordEvent(small, { type: 'death', people: [father.id], cause: null, interest: 70 });
+  small.step = 20;
+  recordEvent(small, { type: 'birth', people: [baby.id, mother.id, father.id], cause: null, interest: 50 });
+  const file = lifeStories(small).find(({ id }) => id === father.id);
+  assert.deepEqual(file && lifeAt(file, 20)?.children.map(({ id }) => id), [baby.id]);
 });

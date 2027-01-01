@@ -94,7 +94,7 @@ test('la población se renueva durante 100 años y los parentescos son correctos
     checkCouples(world);
   }
   assert.ok(world.people.length >= 25, `quedan ${world.people.length}`);
-  assert.ok(world.people.every(({ mother }) => mother !== null), 'ya no queda nadie del grupo inicial');
+  assert.ok(world.people.every(({ id }) => id > DEFAULT_CONFIG.settlers.count), 'ya no queda nadie del grupo inicial');
   const everyone = new Map([...world.people, ...world.dead].map((person) => [person.id, person]));
   assert.equal(everyone.size, world.nextPersonId - 1);
   for (const child of everyone.values()) {

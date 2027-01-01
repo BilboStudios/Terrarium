@@ -46,7 +46,8 @@ test('cada noticia sale de un suceso de ese año y sus datos son ciertos', () =>
     }
   }
   const last = issues.at(-1);
-  const alive = [...everyone.values()].filter((p) => p.bornAt < (last?.publishedAt ?? 0) && !('diedAt' in p && Number(p.diedAt) < (last?.publishedAt ?? 0)));
+  const arrivals = new Map(world.events.flatMap(({ type, people, step }) => (type === 'strangers' ? people.map((id) => [id, step] as const) : [])));
+  const alive = [...everyone.values()].filter((p) => (arrivals.get(p.id) ?? p.bornAt) < (last?.publishedAt ?? 0) && !('diedAt' in p && Number(p.diedAt) < (last?.publishedAt ?? 0)));
   assert.equal(last?.figures.population, alive.length);
 });
 

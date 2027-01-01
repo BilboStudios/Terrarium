@@ -173,6 +173,15 @@ export interface Config {
     /** Cuántas veces hay que hacerlo o vivirlo para ganárselo. En `old`, la edad. */
     needed: Record<Merit, number>;
   };
+  strangers: {
+    /** Probabilidad diaria de que lleguen si no hubiera nadie. Baja hasta cero al llegar a `crowd` habitantes. */
+    chancePerDay: number;
+    crowd: number;
+    maxGroup: number;
+    minAge: number;
+    maxAge: number;
+    arrivalHour: number;
+  };
   ageing: { startAge: number; maxAge: number };
   rest: { score: number; endChance: number };
   stroll: { score: number; courageWeight: number; radius: number };
@@ -287,6 +296,7 @@ export const DEFAULT_CONFIG: Config = {
       hated: 6,
     },
   },
+  strangers: { chancePerDay: 0.09, crowd: 80, maxGroup: 3, minAge: 18, maxAge: 40, arrivalHour: 10 },
   ageing: { startAge: 45, maxAge: 95 },
   rest: { score: 22, endChance: 0.1 },
   stroll: { score: 15, courageWeight: 0.15, radius: 10 },

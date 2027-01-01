@@ -136,7 +136,7 @@ export class Newspaper {
 }
 
 function portraitsOf({ type, people, facts }: Story): HTMLCanvasElement[] {
-  return people.slice(0, type === 'birth' ? 3 : 2).map(({ id, sex }, i) => {
+  return people.slice(0, type === 'birth' || type === 'strangers' ? 3 : 2).map(({ id, sex }, i) => {
     const age = [facts['age'] ?? facts['ageA'] ?? 0, facts['ageB'] ?? 0][i] ?? 0;
     const source = type === 'birth' && i === 0 ? infantSprite(id) : personSprite(id, sex, 0, age >= ELDER_AGE);
     // Se copia: el mismo dibujo se usa en el mapa.

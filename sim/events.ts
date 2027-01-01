@@ -10,6 +10,8 @@ export type EventType =
   | 'hut'
   /** El segundo le pone un mote al primero. Su causa es lo último que hizo para ganárselo. */
   | 'nickname'
+  /** Llega gente de fuera. */
+  | 'strangers'
   /** Alguien lleva tanto sin comer que su vida corre peligro. */
   | 'starving'
   /** Alguien muere. Su causa es el suceso que lo mató. */

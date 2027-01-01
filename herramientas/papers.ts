@@ -21,9 +21,11 @@ export function papers(world: World): Paper[] {
   const byYear = Array.from({ length: years }, (): Story[] => []);
   const figures = Array.from({ length: years }, () => ({ population: 0, births: 0, deaths: 0, couples: 0 }));
 
+  const arrivals = new Map<number, number>();
   const interests = new Map<number, number>();
   for (const event of world.events) {
     const facts = history.next(event);
+    if (event.type === 'strangers') for (const id of event.people) arrivals.set(id, event.step);
     const year = Math.floor(event.step / STEPS_PER_YEAR);
     const count = figures[year];
     if (count) {
@@ -54,7 +56,7 @@ export function papers(world: World): Paper[] {
         nickname && nickname.since <= publishedAt ? { id, sex, nickname } : { id, sex },
       );
     }
-    const alive = everyone.filter((p) => p.bornAt < publishedAt && !('diedAt' in p && p.diedAt < publishedAt));
+    const alive = everyone.filter((p) => (arrivals.get(p.id) ?? p.bornAt) < publishedAt && !('diedAt' in p && p.diedAt < publishedAt));
     const count = figures[i] ?? { births: 0, deaths: 0, couples: 0 };
     return { version: PAPER_VERSION, year: i + 1, publishedAt, stories, figures: { ...count, population: alive.length } };
   });
