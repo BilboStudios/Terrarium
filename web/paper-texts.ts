@@ -74,6 +74,16 @@ const es: Record<string, Template[]> = {
       body: `Está hecha rama a rama. ${facts['order'] === 1 ? 'Es la primera del Terrario.' : `Ya se han construido ${facts['order']}.`}`,
     }),
   ],
+  hunt: [
+    (a, _b, _c, { facts }) => ({
+      headline: `Hoy no hay bayas: ${a} trae un ciervo`,
+      body: `${facts['order'] === 1 ? 'Es el primero que se caza en el Terrario. ' : ''}${facts['eaters'] === 1 ? 'No había nadie cerca con hambre, así que no hubo que repartir.' : `Han comido ${facts['eaters']} personas.`}`,
+    }),
+    (a, _b, _c, { facts }) => ({
+      headline: `${upper(a)} vuelve de caza con un ciervo`,
+      body: `${facts['eaters'] === 1 ? 'Se lo ha comido sin compañía.' : `Ha dado para ${facts['eaters']}.`} Ya van ${facts['order']} en esta sociedad. Los ciervos no han hecho declaraciones.`,
+    }),
+  ],
   'first-fire': [
     (a) => ({
       headline: `Se hizo la luz: primera hoguera`,
@@ -222,6 +232,16 @@ const en: Record<string, Template[]> = {
     (a, b, _c, { facts, people }) => ({
       headline: `A new hut for ${a}${people[1] ? ` and ${b}` : ''}`,
       body: `Built branch by branch. ${facts['order'] === 1 ? 'It is the first in the Terrarium.' : `That makes ${facts['order']} so far.`}`,
+    }),
+  ],
+  hunt: [
+    (a, _b, _c, { facts }) => ({
+      headline: `No berries today: ${a} brings a deer`,
+      body: `${facts['order'] === 1 ? 'It is the first ever hunted in the Terrarium. ' : ''}${facts['eaters'] === 1 ? 'Nobody hungry was around, so there was no need to share.' : `It fed ${facts['eaters']} people.`}`,
+    }),
+    (a, _b, _c, { facts }) => ({
+      headline: `${upper(a)} returns from the hunt with a deer`,
+      body: `${facts['eaters'] === 1 ? 'It was eaten without company.' : `It fed ${facts['eaters']}.`} That makes ${facts['order']} in this society. The deer had no comment.`,
     }),
   ],
   'first-fire': [

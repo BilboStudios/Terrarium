@@ -44,6 +44,8 @@ export interface Person {
   decision: Decision | null;
   /** Persona a la que va dirigida la acción, si la hay. */
   target: number | null;
+  /** Animal al que persigue. */
+  prey: number | null;
   /** Gente a la que conoce, por el orden en que la conoció. */
   relations: Relation[];
 }
@@ -105,6 +107,7 @@ export function createAdult(
     activity: null,
     decision: null,
     target: null,
+    prey: null,
     relations: [],
   };
 }

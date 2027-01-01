@@ -262,3 +262,36 @@ function hutPixel(x: number, y: number, stage: number): string {
   if (stage === 2 && x < middle - 4) return x % 4 === 0 ? 'v' : 'w';
   return side >= 12 || (side >= 4 && side < 5.5) ? 'p' : '.';
 }
+
+const RABBIT = ['..ff......', '...eff....', '.....ffff.', '.fffffffkf', 'wffffffff.', 'wfffffff..', '..ff..ff..'];
+const DEER = [
+  '........n..n.n',
+  '.........nnnn.',
+  '..........ff..',
+  '.........fkff.',
+  '.........fffk.',
+  '.ffffffffff...',
+  'wfofffoffff...',
+  '.ffofffoff....',
+  '.ffffffwww....',
+  '.ff.....ff....',
+  '.f.f....f.f...',
+  '.f.f....f.f...',
+];
+const DEER_WALKING = [...DEER.slice(0, 10), '..ff.....ff...', '..ff.....ff...'];
+const FUR = ['#b08a63', '#d3c2a8', '#8f7a6c'];
+
+/** Mira a la derecha; para el otro lado se dibuja del revés. Las crías no tienen cuernos. */
+export function animalSprite(species: 'rabbit' | 'deer', id: number, step: boolean, young: boolean): HTMLCanvasElement {
+  const look = species === 'rabbit' ? id % FUR.length : 0;
+  const key = `${species}${look}${step}${young}`;
+  let sprite = cache.get(key);
+  if (!sprite) {
+    sprite =
+      species === 'rabbit'
+        ? paint(RABBIT, { f: FUR[look] ?? '', e: '#e3a79a', w: '#f6efe0', k: OUTLINE })
+        : paint(step ? DEER_WALKING : DEER, { f: '#b5713c', o: young ? '#f3dfbd' : '#a4632f', w: '#f0dcc0', k: OUTLINE, ...(young ? {} : { n: '#d9c9a3' }) });
+    cache.set(key, sprite);
+  }
+  return sprite;
+}

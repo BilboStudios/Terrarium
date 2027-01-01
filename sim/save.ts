@@ -1,3 +1,4 @@
+import { placeAnimals } from './animals.ts';
 import type { WorldMap } from './map.ts';
 import { plantTrees } from './trees.ts';
 import { WORLD_VERSION, type World } from './world.ts';
@@ -50,6 +51,23 @@ const MIGRATIONS: readonly Migration[] = [
   (state) => {
     const change = (person: SavedState) => ({ ...person, nickname: null });
     return { ...state, people: mapPeople(state, change), dead: mapPeople(state, change, 'dead') };
+  },
+  // 10 → 11: hay conejos y ciervos. Aparecen por la hierba, sin quitar nada.
+  (state) => {
+    const change = (person: SavedState) => ({ ...person, prey: null });
+    const animals = placeAnimals(
+      state['seed'] as number,
+      state['map'] as WorldMap,
+      { rabbit: { groups: 10, perGroup: 3, growingDays: 4 }, deer: { groups: 3, perGroup: 4, growingDays: 12 } },
+      state['step'] as number,
+    );
+    return {
+      ...state,
+      animals,
+      nextAnimalId: animals.length + 1,
+      people: mapPeople(state, change),
+      dead: mapPeople(state, change, 'dead'),
+    };
   },
 ];
 

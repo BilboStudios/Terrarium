@@ -39,6 +39,10 @@ test('los sucesos se cuentan en los dos idiomas', () => {
   assert.equal(strangers(3, 'es'), 'Llegan tres forasteros: el 9, la 2 y el 1');
   assert.equal(strangers(1, 'es'), 'Llega un forastero: el 9');
   assert.equal(strangers(2, 'en'), 'Two strangers arrive: no. 9 and no. 2');
+  const hunt = (count: number, language: 'es' | 'en') => plain(describe({ ...item, type: 'hunt', people: item.people.slice(0, count) }, language, 0) ?? '');
+  assert.equal(hunt(1, 'es'), 'El 9 caza un ciervo');
+  assert.equal(hunt(2, 'es'), 'El 9 caza un ciervo y lo comparte con la 2');
+  assert.equal(hunt(3, 'en'), 'No. 9 hunts a deer and 3 people eat');
   assert.equal(describe({ ...item, type: 'nuevo' }, 'es', 0), null);
 });
 

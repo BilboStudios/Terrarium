@@ -1,4 +1,4 @@
-import { DAYS_PER_YEAR, MINUTES_PER_STEP } from '../sim/clock.ts';
+import { DAYS_PER_YEAR, MINUTES_PER_STEP, STEPS_PER_DAY } from '../sim/clock.ts';
 import type { Config } from '../sim/config.ts';
 import type { WorldEvent } from '../sim/events.ts';
 import { isAdult, isInfant } from '../sim/family.ts';
@@ -6,7 +6,7 @@ import { WATER } from '../sim/map.ts';
 import { ageInYears, type Person } from '../sim/person.ts';
 import { advance, type World } from '../sim/world.ts';
 import { peopleRefs, toNews, toRef } from './people.ts';
-import { type LifeStage, type NewsItem, type RecordedPerson, type Recording, RECORDING_VERSION } from '../web/recording.ts';
+import { type LifeStage, type NewsItem, type RecordedAnimal, type RecordedPerson, type Recording, RECORDING_VERSION } from '../web/recording.ts';
 
 export const NEWS_INTEREST = 40;
 /** Sucesos anteriores a la grabación que la acompañan, para no empezar sin contar nada. */
@@ -34,6 +34,7 @@ export function record(world: World, config: Config, steps: number): Recording {
     news: [],
   };
   const startStep = world.step;
+  const animals = new Map<number, RecordedAnimal>();
   const people = new Map<number, RecordedPerson>();
   const food = bushes.map((bush) => bush.food);
   const wood = world.trees.map((tree) => tree.wood);
@@ -56,6 +57,7 @@ export function record(world: World, config: Config, steps: number): Recording {
         person.activities.push([frame, doing.activity, doing.other, doing.reasons]);
       }
     }
+    recordAnimals(world, config, frame, startStep, animals);
     world.map.bushes.forEach((bush, i) => {
       if (bush.food === food[i]) return;
       food[i] = bush.food;
@@ -96,6 +98,7 @@ export function record(world: World, config: Config, steps: number): Recording {
       recording.fires.push(fire);
     }
   }
+  recording.animals = [...animals.values()];
   // Los motes se apuntan al final, con el momento en que se los pusieron.
   for (const resident of [...world.people, ...world.dead]) {
     const { nickname } = toRef(world, resident);
@@ -104,6 +107,22 @@ export function record(world: World, config: Config, steps: number): Recording {
   }
   recording.news = latestNews(world, startStep);
   return recording;
+}
+
+/** Solo se apunta cuándo se mueven, porque casi siempre están quietos. */
+function recordAnimals(world: World, config: Config, frame: number, startStep: number, animals: Map<number, RecordedAnimal>): void {
+  const alive = new Set<number>();
+  for (const { id, species, bornAt, cell } of world.animals) {
+    alive.add(id);
+    let animal = animals.get(id);
+    if (!animal) {
+      const grownAt = bornAt + config.animals[species].growingDays * STEPS_PER_DAY - startStep;
+      animal = { id, species, grownAt, to: null, moves: [] };
+      animals.set(id, animal);
+    }
+    if (animal.moves.at(-1)?.[1] !== cell) animal.moves.push([frame, cell]);
+  }
+  for (const animal of animals.values()) if (animal.to === null && !alive.has(animal.id)) animal.to = frame;
 }
 
 /** Qué hace alguien, con quién y qué pesó en su decisión. */

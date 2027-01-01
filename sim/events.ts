@@ -12,6 +12,8 @@ export type EventType =
   | 'nickname'
   /** Llega gente de fuera. */
   | 'strangers'
+  /** El primero caza un ciervo, del que también comen los demás. */
+  | 'hunt'
   /** Alguien lleva tanto sin comer que su vida corre peligro. */
   | 'starving'
   /** Alguien muere. Su causa es el suceso que lo mató. */
