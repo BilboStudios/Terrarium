@@ -113,10 +113,10 @@ test('de un ciervo come quien lo caza y quien tiene hambre cerca', () => {
 test('un mundo anterior gana animales sin perder nada', () => {
   const text = readFileSync(join(import.meta.dirname, 'fixtures/world-v10.json'), 'utf8');
   const before = JSON.parse(text);
-  const { animals, nextAnimalId, ...after } = deserializeWorld(text);
+  const { animals, nextAnimalId, guests: _, ...after } = deserializeWorld(text);
   assert.ok(animals.length > 0);
   assert.equal(nextAnimalId, animals.length + 1);
-  assert.deepEqual(after, { ...before, version: after.version, people: before.people.map((person: object) => ({ ...person, prey: null })) });
+  assert.deepEqual(after, { ...before, version: after.version, people: before.people.map((person: object) => ({ ...person, prey: null, look: null })) });
 });
 
 test('en diez años se caza sin acabar con ninguna especie', () => {

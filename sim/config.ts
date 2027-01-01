@@ -201,6 +201,16 @@ export interface Config {
     maxAge: number;
     arrivalHour: number;
   };
+  /** Los habitantes que pide la gente: uno al día como mucho. */
+  guests: {
+    /** Con tantos habitantes en el mundo, esperan. */
+    crowd: number;
+    /** Cuántos pueden vivir a la vez. */
+    maxAlive: number;
+    minAge: number;
+    maxAge: number;
+    arrivalHour: number;
+  };
   ageing: { startAge: number; maxAge: number };
   rest: { score: number; endChance: number };
   stroll: { score: number; courageWeight: number; radius: number };
@@ -334,6 +344,7 @@ export const DEFAULT_CONFIG: Config = {
     },
   },
   strangers: { chancePerDay: 0.09, crowd: 80, maxGroup: 3, minAge: 18, maxAge: 40, arrivalHour: 10 },
+  guests: { crowd: 100, maxAlive: 20, minAge: 18, maxAge: 25, arrivalHour: 9 },
   ageing: { startAge: 45, maxAge: 95 },
   rest: { score: 22, endChance: 0.1 },
   stroll: { score: 15, courageWeight: 0.15, radius: 10 },

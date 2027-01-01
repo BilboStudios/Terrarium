@@ -2,12 +2,15 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, w
 import { join } from 'node:path';
 import { STEPS_PER_DAY, STEPS_PER_HOUR } from '../sim/clock.ts';
 import type { Config } from '../sim/config.ts';
+import { type GuestRequest, updateGuests } from '../sim/guests.ts';
 import { deserializeWorld, serializeWorld } from '../sim/save.ts';
 import { createWorld, type World } from '../sim/world.ts';
+import { GUESTS_FILE } from '../web/guests.ts';
 import { paperFile } from '../web/paper.ts';
 import { personFile } from '../web/person.ts';
 import { type Recording, RECORDING_VERSION } from '../web/recording.ts';
 import { dayFile, liveStep, parseSite, type Site, SITE_VERSION } from '../web/site.ts';
+import { guestsFile } from './guests.ts';
 import { lifeStories } from './people.ts';
 import { papers } from './papers.ts';
 import { record } from './record.ts';
@@ -70,11 +73,13 @@ export interface LiveOptions {
   daysAhead: number;
   /** Días pasados que se conservan. */
   daysKept: number;
+  /** Personajes que ha pedido la gente. Null si no se ha podido saber: entonces se sigue con los que ya se conocían. */
+  guests: readonly GuestRequest[] | null;
 }
 
 /** Lleva el mundo hasta la hora actual más el margen, y deja lista la carpeta que se publica. */
 export function advanceLive(options: LiveOptions, config: Config): Site {
-  const { directory, worldFile, now, seed, daysAhead, daysKept } = options;
+  const { directory, worldFile, now, seed, daysAhead, daysKept, guests } = options;
   const sitePath = join(directory, SITE_FILE);
   if (existsSync(worldFile) !== existsSync(sitePath)) {
     // Empezar de cero borraría un mundo entero sin querer.
@@ -96,10 +101,15 @@ export function advanceLive(options: LiveOptions, config: Config): Site {
   let saved = '';
   while (world.step / STEPS_PER_DAY <= lastDay) {
     const day = world.step / STEPS_PER_DAY;
-    if (day === today) saved = serializeWorld(world);
+    if (day === today) {
+      // Hoy y mañana ya se han podido ver o descargar.
+      if (guests) updateGuests(world, guests, (today + 2) * STEPS_PER_DAY);
+      saved = serializeWorld(world);
+    }
     advanceDay(world, config, day >= oldest ? directory : null);
   }
   writeStories(world, directory);
+  writeJson(join(directory, GUESTS_FILE), guestsFile(world, live));
   if (!saved) throw new Error('El mundo guardado va por delante de la hora actual');
 
   // Hacia atrás desde hoy, mientras no falte ningún día ni sea de un formato anterior.

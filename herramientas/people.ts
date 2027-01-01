@@ -31,10 +31,11 @@ export function peopleRefs(world: World): Map<number, PersonRef> {
   return new Map([...world.people, ...world.dead].map((person) => [person.id, toRef(world, person)]));
 }
 
-export function toRef(world: World, { id, sex, nickname }: Person): PersonRef {
-  if (!nickname) return { id, sex };
+export function toRef(world: World, { id, sex, nickname, look }: Person): PersonRef {
+  const ref: PersonRef = { id, sex, ...(look && { look }) };
+  if (!nickname) return ref;
   const { merit, variant, event } = nickname;
-  return { id, sex, nickname: { merit, variant, since: findEvent(world, event).step } };
+  return { ...ref, nickname: { merit, variant, since: findEvent(world, event).step } };
 }
 
 /** La ficha de todos los que viven o han vivido. */

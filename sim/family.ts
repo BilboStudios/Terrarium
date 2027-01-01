@@ -54,6 +54,7 @@ export function giveBirth(world: World, config: Config, mother: Person): void {
     carer: mother.id,
     nickname: null,
     traits: inheritTraits(world, config, mother.traits, pregnancy.fatherTraits),
+    look: null,
     cell: mother.cell,
     path: [],
     hunger: 0,

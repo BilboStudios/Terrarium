@@ -3,11 +3,20 @@ import type { NewsItem } from './recording.ts';
 
 export const PERSON_VERSION = 1;
 
+/** Posición de cada color en su paleta. */
+export interface Look {
+  skin: number;
+  hair: number;
+  clothes: number;
+}
+
 export interface PersonRef {
   id: number;
   sex: 'female' | 'male';
   /** Su mote y el paso desde el que lo tiene. Falta si no se ha ganado ninguno. */
   nickname?: { merit: string; variant: number; since: number };
+  /** Falta si no lo ha elegido nadie. */
+  look?: Look;
 }
 
 export interface PersonFile extends PersonRef {

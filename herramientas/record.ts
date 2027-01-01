@@ -43,10 +43,10 @@ export function record(world: World, config: Config, steps: number): Recording {
   for (let frame = 0; frame <= steps; frame++) {
     if (frame > 0) advance(world, config, 1);
     for (const resident of world.people) {
-      const { id, sex, cell } = resident;
+      const { id, sex, cell, look } = resident;
       let person = people.get(id);
       if (!person) {
-        person = { id, sex, stage: lifeStage(resident, world, config), from: frame, cells: [], activities: [] };
+        person = { id, sex, ...(look && { look }), stage: lifeStage(resident, world, config), from: frame, cells: [], activities: [] };
         people.set(id, person);
         recording.people.push(person);
       }

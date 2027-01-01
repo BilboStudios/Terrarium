@@ -10,6 +10,7 @@ import { dispute } from './dispute.ts';
 import { graze } from './graze.ts';
 import { growBushes } from './grow-bushes.ts';
 import { growTrees } from './grow-trees.ts';
+import { guests } from './guests.ts';
 import { huts } from './huts.ts';
 import { needs } from './needs.ts';
 import { nicknames } from './nicknames.ts';
@@ -34,6 +35,7 @@ export const RULES: readonly Rule[] = [
   huts,
   nicknames,
   strangers,
+  guests,
   graze,
   breed,
 ];

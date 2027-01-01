@@ -10,5 +10,5 @@ export function buildPage(directory: string): void {
   const tsc = join(ROOT, 'node_modules/typescript/bin/tsc');
   const options = ['-p', join(ROOT, 'web'), '--noEmit', 'false', '--outDir', resolve(directory)];
   execFileSync(process.execPath, [tsc, ...options], { stdio: 'inherit' });
-  for (const file of ['index.html', 'style.css']) cpSync(join(ROOT, 'web', file), join(directory, file));
+  for (const file of ['index.html', 'privacidad.html', 'style.css']) cpSync(join(ROOT, 'web', file), join(directory, file));
 }

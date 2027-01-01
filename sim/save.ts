@@ -69,6 +69,11 @@ const MIGRATIONS: readonly Migration[] = [
       dead: mapPeople(state, change, 'dead'),
     };
   },
+  // 11 → 12: se pueden pedir habitantes desde fuera. Nadie ha pedido ninguno todavía.
+  (state) => {
+    const change = (person: SavedState) => ({ ...person, look: null });
+    return { ...state, guests: [], people: mapPeople(state, change), dead: mapPeople(state, change, 'dead') };
+  },
 ];
 
 function mapPeople(

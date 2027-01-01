@@ -11,6 +11,13 @@ export type Trait = (typeof TRAITS)[number];
 /** Cada rasgo va de 0 a 100. */
 export type Traits = Record<Trait, number>;
 
+/** Posición de cada color en la paleta de la vista. */
+export interface Look {
+  skin: number;
+  hair: number;
+  clothes: number;
+}
+
 export interface Person {
   id: number;
   sex: 'female' | 'male';
@@ -27,6 +34,8 @@ export interface Person {
   /** Null si aún no se ha ganado ninguno. */
   nickname: Nickname | null;
   traits: Traits;
+  /** Null si no lo ha elegido nadie: entonces sale de su número. */
+  look: Look | null;
   /** Casilla en la que está. */
   cell: number;
   /** Casillas que le quedan hasta su destino, que es la última. Vacío si no va a ninguna parte. */
@@ -98,6 +107,7 @@ export function createAdult(
       courage: randomInt(random, 0, 100),
       temper: randomInt(random, 0, 100),
     },
+    look: null,
     cell: pickCell(),
     path: [],
     hunger: randomInt(random, 0, 40),
