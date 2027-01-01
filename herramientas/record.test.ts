@@ -4,7 +4,7 @@ import { STEPS_PER_YEAR } from '../sim/clock.ts';
 import { DEFAULT_CONFIG } from '../sim/config.ts';
 import { advance, createWorld } from '../sim/world.ts';
 import { PHRASES } from '../web/news.ts';
-import { firesAt, foodAt, hutsAt, peopleAt, woodAt } from '../web/recording.ts';
+import { animalsAt, firesAt, foodAt, hutsAt, peopleAt, woodAt } from '../web/recording.ts';
 import { NEWS_INTEREST, record } from './record.ts';
 
 test('la grabación reproduce lo mismo que la simulación', () => {
@@ -18,6 +18,10 @@ test('la grabación reproduce lo mismo que la simulación', () => {
     assert.deepEqual(
       peopleAt(recording, frame).map(({ id, x, y, activity }) => [id, y * world.map.width + x, activity]),
       world.people.map(({ id, cell, activity }) => [id, cell, activity]),
+    );
+    assert.deepEqual(
+      animalsAt(recording, frame).map(({ id, x, y }) => [id, y * world.map.width + x]),
+      world.animals.map(({ id, cell }) => [id, cell]),
     );
     assert.deepEqual(foodAt(recording, frame), world.map.bushes.map((bush) => bush.food));
     assert.deepEqual(woodAt(recording, frame), world.trees.map((tree) => tree.wood));

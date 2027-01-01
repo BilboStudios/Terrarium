@@ -47,6 +47,7 @@ const es: CardTexts = {
       'light-fire': 'Enciende una hoguera.',
       'warm-up': 'Pasa el rato en la hoguera.',
       arrive: 'Llega de fuera.',
+      hunt: 'Va de caza.',
       rest: 'Descansa.',
       'search-food': 'Va a buscar comida.',
       'seek-company': `Busca la compañía de ${withOther}.`,
@@ -62,6 +63,7 @@ const es: CardTexts = {
     const { hunger, tiredness = 0, night, affinity = 0, sociability = 0, generosity = 0, courage = 0 } = reasons;
     switch (activity) {
       case 'eat':
+      case 'hunt':
       case 'search-food':
         return ['Tiene algo de hambre.', 'Tiene hambre.', 'Tiene muchísima hambre.'][hungry(hunger)] ?? null;
       case 'sleep':
@@ -114,6 +116,7 @@ const en: CardTexts = {
       'light-fire': 'Lighting a bonfire.',
       'warm-up': 'By the bonfire.',
       arrive: 'Arriving from afar.',
+      hunt: 'Out hunting.',
       rest: 'Resting.',
       'search-food': 'Going to look for food.',
       'seek-company': `Looking for ${withOther}’s company.`,
@@ -128,6 +131,7 @@ const en: CardTexts = {
     const { hunger, tiredness = 0, night, affinity = 0, sociability = 0, generosity = 0, courage = 0 } = reasons;
     switch (activity) {
       case 'eat':
+      case 'hunt':
       case 'search-food':
         return ['A bit hungry.', 'Hungry.', 'Extremely hungry.'][hungry(hunger)] ?? null;
       case 'sleep':

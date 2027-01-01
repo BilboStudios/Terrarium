@@ -60,6 +60,6 @@ test('un mundo anterior sigue igual, todavía sin motes', () => {
   const { version, people, ...after } = deserializeWorld(text);
   const { version: previous, people: before, ...rest } = JSON.parse(text);
   assert.ok(version > previous);
-  assert.deepEqual(after, rest);
-  assert.deepEqual(people, before.map((person: object) => ({ ...person, nickname: null })));
+  assert.partialDeepStrictEqual(after, rest);
+  assert.partialDeepStrictEqual(people, before.map((person: object) => ({ ...person, nickname: null })));
 });

@@ -20,6 +20,8 @@ export interface Recording {
   treeChanges: Array<[frame: number, tree: number, wood: number]>;
   /** Hogueras: primer instante en el que arden y primero en el que ya no. Null si siguen encendidas al acabar. */
   fires: Array<{ cell: number; from: number; to: number | null }>;
+  /** Animales. Falta en los días grabados antes de que los hubiera. */
+  animals?: RecordedAnimal[];
   /** Leña que lleva una choza terminada. */
   hutWood: number;
   /** Chozas: primer instante en el que están y primero en el que ya no. Null si siguen al acabar. */
@@ -29,6 +31,17 @@ export interface Recording {
   people: RecordedPerson[];
   /** Sucesos destacados de la grabación y unos pocos anteriores, del más antiguo al más reciente. */
   news: NewsItem[];
+}
+
+export interface RecordedAnimal {
+  id: number;
+  species: 'rabbit' | 'deer';
+  /** Instante en el que termina de crecer. Negativo si ya era adulto. */
+  grownAt: number;
+  /** Primer instante en el que ya no está. Null si sigue al acabar. */
+  to: number | null;
+  /** Instante y casilla cada vez que se mueve. El primero es cuando aparece. */
+  moves: Array<[frame: number, cell: number]>;
 }
 
 export type LifeStage = 'infant' | 'child' | 'adult' | 'elder';
@@ -107,15 +120,19 @@ export function doingAt(recording: Recording, id: number, time: number): Doing |
 }
 
 function activityAt(activities: RecordedPerson['activities'], frame: number): RecordedPerson['activities'][number] | null {
-  // Búsqueda binaria del último cambio que ya ha ocurrido.
+  return activities[lastBefore(activities, frame)] ?? null;
+}
+
+/** Posición del último cambio que ya ha ocurrido, o -1. Van por orden de instante. */
+function lastBefore(changes: ReadonlyArray<readonly [frame: number, ...rest: unknown[]]>, frame: number): number {
   let low = 0;
-  let high = activities.length;
+  let high = changes.length;
   while (low < high) {
     const middle = (low + high) >> 1;
-    if ((activities[middle]?.[0] ?? Infinity) <= frame) low = middle + 1;
+    if ((changes[middle]?.[0] ?? Infinity) <= frame) low = middle + 1;
     else high = middle;
   }
-  return activities[low - 1] ?? null;
+  return low - 1;
 }
 
 /** Comida de cada arbusto en un instante. */
@@ -161,6 +178,55 @@ export function insideHuts(recording: Recording, huts: readonly VisibleHut[], pe
       .filter((p) => (p.activity === 'sleep' || p.stage === 'infant') && p.walking === 0 && occupied.has(cellOf(p)))
       .map((p) => [p.id, cellOf(p)]),
   );
+}
+
+export interface VisibleAnimal {
+  id: number;
+  species: RecordedAnimal['species'];
+  young: boolean;
+  /** Posición en casillas, con decimales mientras se mueve. */
+  x: number;
+  y: number;
+  moving: boolean;
+  /** Hacia dónde mira: -1 a la izquierda y 1 a la derecha. */
+  facing: -1 | 1;
+}
+
+/** Dónde está cada animal en un instante, que puede caer entre dos grabados. */
+export function animalsAt(recording: Recording, time: number): VisibleAnimal[] {
+  const { width } = recording.map;
+  const frame = Math.floor(time);
+  const visible: VisibleAnimal[] = [];
+  for (const { id, species, grownAt, to, moves } of recording.animals ?? []) {
+    if (to !== null && frame >= to) continue;
+    const last = lastBefore(moves, frame);
+    const cell = moves[last]?.[1];
+    if (cell === undefined) continue;
+    const after = moves[last + 1];
+    const next = after?.[0] === frame + 1 ? after[1] : cell;
+    const x = cell % width;
+    const y = Math.floor(cell / width);
+    const progress = time - frame;
+    visible.push({
+      id,
+      species,
+      young: frame < grownAt,
+      x: x + ((next % width) - x) * progress,
+      y: y + (Math.floor(next / width) - y) * progress,
+      moving: next !== cell,
+      facing: facingAfter(moves, next === cell ? last : last + 1, width) ?? (id % 2 === 0 ? 1 : -1),
+    });
+  }
+  return visible;
+}
+
+/** El sentido del último movimiento que no fue en vertical. */
+function facingAfter(moves: RecordedAnimal['moves'], index: number, width: number): -1 | 1 | null {
+  for (let i = index; i > 0; i--) {
+    const dx = ((moves[i]?.[1] ?? 0) % width) - ((moves[i - 1]?.[1] ?? 0) % width);
+    if (dx !== 0) return dx < 0 ? -1 : 1;
+  }
+  return null;
 }
 
 /** Hogueras encendidas en un instante. */

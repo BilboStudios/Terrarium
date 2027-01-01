@@ -5,6 +5,9 @@ import { type Config, DEFAULT_CONFIG } from './config.ts';
 import { causeChain } from './events.ts';
 import { advance, createWorld } from './world.ts';
 
+/** Sin nadie que llegue de fuera. */
+const ALONE: Config = { ...DEFAULT_CONFIG, strangers: { ...DEFAULT_CONFIG.strangers, chancePerDay: 0 } };
+
 for (const seed of [1, 2, 3]) {
   test(`con comida suficiente nadie muere de hambre en 5 años (semilla ${seed})`, () => {
     const world = createWorld(seed, DEFAULT_CONFIG);
@@ -15,8 +18,9 @@ for (const seed of [1, 2, 3]) {
 }
 
 test('sin comida mueren todos y queda registrada la causa', () => {
-  const config: Config = { ...DEFAULT_CONFIG, bushes: { ...DEFAULT_CONFIG.bushes, maxFood: 0 } };
+  const config: Config = { ...ALONE, bushes: { ...DEFAULT_CONFIG.bushes, maxFood: 0 } };
   const world = createWorld(1, config);
+  world.animals = [];
   advance(world, config, 10 * STEPS_PER_DAY);
   assert.equal(world.people.length, 0);
   assert.equal(world.dead.length, 50);
@@ -33,7 +37,7 @@ test('sin comida mueren todos y queda registrada la causa', () => {
 });
 
 test('quien encuentra comida a tiempo se salva', () => {
-  const config: Config = structuredClone(DEFAULT_CONFIG);
+  const config: Config = structuredClone(ALONE);
   const world = createWorld(1, config);
   for (const person of world.people) person.hunger = 100;
   advance(world, config, 3 * STEPS_PER_DAY);

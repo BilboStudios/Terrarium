@@ -77,7 +77,9 @@ test('si muere la madre lo cuida el padre, y si no, alguien cercano', () => {
 test('un bebé sin nadie cerca no sobrevive', () => {
   const { world, baby } = familyOfThree();
   world.people = [baby];
-  advance(world, DEFAULT_CONFIG, 12 * STEPS_PER_DAY);
+  // Si llegara alguien de fuera, podría acogerlo.
+  const alone = { ...DEFAULT_CONFIG, strangers: { ...DEFAULT_CONFIG.strangers, chancePerDay: 0 } };
+  advance(world, alone, 12 * STEPS_PER_DAY);
   assert.equal(world.people.length, 0);
 });
 

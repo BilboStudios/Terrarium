@@ -6,8 +6,8 @@ import type { NewsItem } from '../web/recording.ts';
 
 /** Sucesos que ya se cuentan como causa o consecuencia de otro. */
 const TOLD_ELSEWHERE = new Set(['pregnancy', 'dispute', 'old-age']);
-/** Sentimientos: solo están en la vida de quien los tiene. */
-const FEELINGS = new Set(['friendship', 'enmity', 'falling-out', 'reconciliation']);
+/** Solo están en la vida del protagonista: lo que siente y lo que caza. */
+const OWN = new Set(['friendship', 'enmity', 'falling-out', 'reconciliation', 'hunt']);
 
 export function toNews(world: World, event: WorldEvent, refs: ReadonlyMap<number, PersonRef>): NewsItem {
   const { step, type, people } = event;
@@ -67,7 +67,7 @@ export function lifeStories(world: World): PersonFile[] {
     if (TOLD_ELSEWHERE.has(event.type)) continue;
     const [first = 0, second = 0] = event.people;
     let concerned = event.people;
-    if (FEELINGS.has(event.type)) concerned = [first];
+    if (OWN.has(event.type)) concerned = [first];
     if (event.type === 'couple') {
       partners.set(first, second);
       partners.set(second, first);

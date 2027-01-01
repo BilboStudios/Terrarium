@@ -1,6 +1,7 @@
 import type { Camera, Size } from './camera.ts';
-import { clockAt, firesAt, foodAt, hutsAt, insideHuts, peopleAt, type Recording, type VisiblePerson, woodAt } from './recording.ts';
+import { animalsAt, clockAt, firesAt, foodAt, hutsAt, insideHuts, peopleAt, type Recording, type VisibleAnimal, type VisiblePerson, woodAt } from './recording.ts';
 import {
+  animalSprite,
   BUSH_SIZE,
   bushSprite,
   createCanvas,
@@ -123,6 +124,10 @@ export class Scene {
     }));
     for (const { x, y } of fires) {
       items.push({ y, draw: () => context.drawImage(logsSprite(), x - 6, y - 3) });
+    }
+    for (const animal of animalsAt(this.#recording, time)) {
+      const { x, y } = feetOf(animal);
+      if (visible(x, y)) items.push({ y, draw: () => drawAnimal(context, animal, x, y, time) });
     }
     const people = peopleAt(this.#recording, time);
     const huts = hutsAt(this.#recording, time);
@@ -276,7 +281,7 @@ function drawFlame(context: CanvasRenderingContext2D, x: number, y: number, seed
 }
 
 /** Punto del suelo que pisa, en píxeles del mundo. */
-function feetOf({ id, x, y }: VisiblePerson): { x: number; y: number } {
+function feetOf({ id, x, y }: VisiblePerson | VisibleAnimal): { x: number; y: number } {
   // Un pequeño desvío fijo, para que no se tapen del todo si comparten casilla.
   return { x: x * TILE + TILE / 2 + ((id * 5) % 9) - 4, y: y * TILE + TILE - 2 - ((id * 7) % 6) };
 }
@@ -340,6 +345,23 @@ function drawPerson(
     context.fillStyle = '#d63a55';
     context.fillRect(x + 2, y - 5 - lift, 2, 2);
   }
+}
+
+/** Los conejos van a saltos y los ciervos, al paso. */
+function drawAnimal(context: CanvasRenderingContext2D, animal: VisibleAnimal, x: number, y: number, time: number): void {
+  const { id, species, young, moving, facing } = animal;
+  const beat = moving ? Math.floor(time * 4 + id) % 2 : 0;
+  const sprite = animalSprite(species, id, species === 'deer' && beat === 1, young);
+  const size = young ? 0.65 : 1;
+  const half = (sprite.width * size) / 2;
+  const hop = species === 'rabbit' ? beat * 3 : 0;
+  context.fillStyle = 'rgb(30 40 30 / 0.28)';
+  context.fillRect(x - half + 1, y - 1, half * 2 - 2, 2);
+  context.save();
+  context.translate(x, y + 1 - hop);
+  context.scale(facing * size, size);
+  context.drawImage(sprite, -sprite.width / 2, -sprite.height);
+  context.restore();
 }
 
 function sizeOf(person: VisiblePerson): number {

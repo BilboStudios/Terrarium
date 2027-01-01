@@ -1,5 +1,6 @@
 // Números ajustables de la simulación. Los tiempos van en pasos de 10 minutos.
 
+import type { Species, SpeciesConfig } from './animals.ts';
 import type { Merit } from './nicknames.ts';
 import type { TreeConfig } from './trees.ts';
 
@@ -35,6 +36,7 @@ export interface Config {
   map: MapConfig;
   bushes: BushConfig;
   trees: TreeConfig;
+  animals: Record<Species, SpeciesConfig>;
   settlers: SettlersConfig;
   walking: { cellsPerStep: number };
   /** Solo se sortea entre las acciones que llegan a esta parte de la mejor puntuación, de 0 a 1. */
@@ -50,6 +52,23 @@ export interface Config {
     starvationSteps: number;
   };
   searchFood: { minHunger: number; distanceWeight: number };
+  hunt: {
+    minHunger: number;
+    hungerWeight: number;
+    courageWeight: number;
+    distanceWeight: number;
+    /** Casillas desde las que se ve a un animal, y a las que se le puede alcanzar. */
+    radius: number;
+    reach: number;
+    catchChance: Record<Species, number>;
+    /** Pasos tras los que se abandona la persecución. */
+    maxSteps: number;
+    /** Cuántos comen de cada uno, y el hambre que quita. */
+    portions: Record<Species, number>;
+    hungerPerPortion: number;
+    shareRadius: number;
+    shareMinHunger: number;
+  };
   eat: { minHunger: number; bonus: number; hungerPerFood: number };
   sleep: {
     /** Horas a las que empieza y termina la noche. */
@@ -202,6 +221,10 @@ export const DEFAULT_CONFIG: Config = {
     stepsPerFood: 72,
   },
   trees: { groves: 16, treesPerGrove: 9, groveRadius: 4, maxWood: 6, stepsPerWood: 144 },
+  animals: {
+    rabbit: { groups: 10, perGroup: 3, capacity: 44, birthsPerDay: 0.07, growingDays: 4, spared: 20, fear: 2, alertness: 0.7, roamChance: 0.08 },
+    deer: { groups: 3, perGroup: 4, capacity: 20, birthsPerDay: 0.025, growingDays: 12, spared: 9, fear: 4, alertness: 0.75, roamChance: 0.04 },
+  },
   settlers: {
     count: 50,
     minAge: 18,
@@ -212,6 +235,20 @@ export const DEFAULT_CONFIG: Config = {
   decision: { closeToBest: 0.7 },
   needs: { hungerPerStep: 0.6, hungerWhileAsleep: 0.5, tirednessPerStep: 1, dangerSteps: 144, starvationSteps: 432 },
   searchFood: { minHunger: 30, distanceWeight: 0.3 },
+  hunt: {
+    minHunger: 45,
+    hungerWeight: 0.7,
+    courageWeight: 0.3,
+    distanceWeight: 1,
+    radius: 12,
+    reach: 1,
+    catchChance: { rabbit: 0.25, deer: 0.15 },
+    maxSteps: 24,
+    portions: { rabbit: 1, deer: 6 },
+    hungerPerPortion: 35,
+    shareRadius: 6,
+    shareMinHunger: 25,
+  },
   eat: { minHunger: 15, bonus: 20, hungerPerFood: 30 },
   sleep: {
     nightStart: 21,

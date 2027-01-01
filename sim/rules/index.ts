@@ -1,11 +1,13 @@
 import { act } from './act.ts';
 import { ageing } from './ageing.ts';
 import { births } from './births.ts';
+import { breed } from './breed.ts';
 import { burn } from './burn.ts';
 import { care } from './care.ts';
 import { coexist } from './coexist.ts';
 import { couples } from './couples.ts';
 import { dispute } from './dispute.ts';
+import { graze } from './graze.ts';
 import { growBushes } from './grow-bushes.ts';
 import { growTrees } from './grow-trees.ts';
 import { huts } from './huts.ts';
@@ -32,4 +34,6 @@ export const RULES: readonly Rule[] = [
   huts,
   nicknames,
   strangers,
+  graze,
+  breed,
 ];

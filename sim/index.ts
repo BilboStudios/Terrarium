@@ -1,4 +1,5 @@
 // Punto de entrada de la simulación.
+export * from './animals.ts';
 export * from './bushes.ts';
 export * from './clock.ts';
 export * from './config.ts';

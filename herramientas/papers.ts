@@ -71,6 +71,7 @@ class Facts {
   #births = 0;
   #deaths = 0;
   #huts = 0;
+  #hunts = 0;
 
   constructor(byId: ReadonlyMap<number, Person>) {
     this.#byId = byId;
@@ -94,6 +95,8 @@ class Facts {
         return { order: ++this.#deaths, age: age(a), children: this.#children.get(a) ?? 0 };
       case 'hut':
         return { order: ++this.#huts };
+      case 'hunt':
+        return { order: ++this.#hunts, eaters: people.length };
       case 'couple':
         this.#coupledAt.set(pair, step);
         return { ageA: age(a), ageB: age(b) };

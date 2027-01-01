@@ -25,6 +25,8 @@ const es: Phrases = {
   },
   'first-fire': ([a]) => `${el(a)} enciende la primera hoguera`,
   hut: ([a, b]) => `${el(a)}${b ? ` y ${el(b)} estrenan` : ' estrena'} choza`,
+  hunt: ([a, ...guests]) =>
+    `${el(a)} caza un ciervo${guests.length === 0 ? '' : guests.length === 1 ? ` y lo comparte con ${el(guests[0])}` : ` y comen ${guests.length + 1}`}`,
   nickname: ([a, b]) => `${el(b)} le pone mote a ${a?.number}: «${a?.nickname}», ${a?.reason}`,
   birth: ([a, b, c]) => `Nace ${el(a)}, ${a?.male ? 'hijo' : 'hija'} de ${el(b)} y de ${el(c)}`,
   death: ([a], cause) => `Muere ${el(a)}${cause === 'old-age' ? ', de vejez' : cause === 'starving' ? ', de hambre' : ''}`,
@@ -49,6 +51,8 @@ const en: Phrases = {
   },
   'first-fire': ([a]) => `${no(a)} lights the first bonfire`,
   hut: ([a, b]) => `${no(a)}${b ? ` and ${no(b)} finish their` : ` finishes ${a?.male ? 'his' : 'her'}`} hut`,
+  hunt: ([a, ...guests]) =>
+    `${no(a)} hunts a deer${guests.length === 0 ? '' : guests.length === 1 ? ` and shares it with ${no(guests[0])}` : ` and ${guests.length + 1} people eat`}`,
   nickname: ([a, b]) => `${no(b)} gives ${a?.number} a nickname: “${a?.nickname}”, ${a?.reason}`,
   birth: ([a, b, c]) => `${no(a)} is born, ${a?.male ? 'son' : 'daughter'} of ${no(b)} and ${no(c)}`,
   death: ([a], cause) => `${no(a)} dies${cause === 'old-age' ? ' of old age' : cause === 'starving' ? ' of hunger' : ''}`,

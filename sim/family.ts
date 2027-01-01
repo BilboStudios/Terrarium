@@ -63,6 +63,7 @@ export function giveBirth(world: World, config: Config, mother: Person): void {
     activity: null,
     decision: null,
     target: null,
+    prey: null,
     relations: [],
   };
   mother.pregnancy = null;
@@ -85,6 +86,7 @@ export function die(world: World, person: Person, cause: number): void {
     activity: null,
     decision: null,
     target: null,
+    prey: null,
     relations: person.relations.filter(({ bond }) => bond !== null),
     diedAt: world.step,
   });

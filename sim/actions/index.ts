@@ -4,6 +4,7 @@ import { buildHut } from './build-hut.ts';
 import { eat } from './eat.ts';
 import { gatherWood } from './gather-wood.ts';
 import { goHome } from './go-home.ts';
+import { hunt } from './hunt.ts';
 import { lightFire } from './light-fire.ts';
 import { rest } from './rest.ts';
 import { searchFood } from './search-food.ts';
@@ -20,6 +21,7 @@ export const ACTIONS: readonly Action[] = [
   eat,
   gatherWood,
   goHome,
+  hunt,
   lightFire,
   rest,
   searchFood,
