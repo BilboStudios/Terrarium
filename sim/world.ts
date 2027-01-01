@@ -2,6 +2,7 @@ import { type Animal, placeAnimals } from './animals.ts';
 import type { Config } from './config.ts';
 import { recordEvent, type WorldEvent } from './events.ts';
 import type { Fire } from './fires.ts';
+import type { Guest } from './guests.ts';
 import type { Hut } from './huts.ts';
 import { generateMap, type WorldMap } from './map.ts';
 import { createSettlers, type DeadPerson, type Person } from './person.ts';
@@ -10,7 +11,7 @@ import { RULES } from './rules/index.ts';
 import { plantTrees, type Tree } from './trees.ts';
 
 /** Versión de la forma del estado. Al cambiarla, añade la migración en `save.ts`. */
-export const WORLD_VERSION = 11;
+export const WORLD_VERSION = 12;
 
 /** Todo el estado del mundo. Solo contiene datos que se pueden guardar como JSON. */
 export interface World {
@@ -33,6 +34,8 @@ export interface World {
   /** Por orden de muerte. */
   dead: DeadPerson[];
   nextPersonId: number;
+  /** Habitantes pedidos desde fuera, por orden de petición, también los que ya han llegado. */
+  guests: Guest[];
   /** Todo lo relevante que ha ocurrido, por orden. */
   events: WorldEvent[];
 }
@@ -56,6 +59,7 @@ export function createWorld(seed: number, config: Config): World {
     people,
     dead: [],
     nextPersonId: people.length + 1,
+    guests: [],
     events: [],
   };
   recordEvent(world, { type: 'arrival', people: people.map((person) => person.id), cause: null, interest: 100 });

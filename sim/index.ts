@@ -7,6 +7,7 @@ export * from './decision.ts';
 export * from './events.ts';
 export * from './family.ts';
 export * from './fires.ts';
+export * from './guests.ts';
 export * from './huts.ts';
 export * from './map.ts';
 export * from './nicknames.ts';

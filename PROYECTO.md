@@ -7,7 +7,7 @@ No tiene ánimo de lucro. Tiene que ser divertido de mirar.
 ## Principios
 
 1. **Los habitantes son código tradicional, no agentes de IA.** La IA escribe las reglas; el mundo funciona sin gastar tokens.
-2. **Nadie controla a los habitantes.** Todos miramos, nosotros incluidos.
+2. **Nadie controla a los habitantes.** Todos miramos, nosotros incluidos. Se puede mandar a uno, pero al llegar hace su vida.
 3. **Las historias salen de combinar reglas.** No se escriben guiones para personajes concretos.
 4. **El mundo no se reinicia con los cambios.** Lo que ya existía sigue ahí y convive con lo nuevo.
 5. **El periódico puede exagerar el tono, pero nunca inventar hechos.**
@@ -59,7 +59,7 @@ Las peticiones son textos de desconocidos, y alguno intentará dar órdenes a la
 
 ## La web
 
-Solo sirve para observar. No hace falta registrarse.
+Solo sirve para observar. No hace falta registrarse, salvo para mandar un personaje.
 
 - El pueblo visto desde arriba, con zoom.
 - Ficha de cada habitante: qué hace, con quién se lleva bien o mal, qué ha vivido.
@@ -67,9 +67,20 @@ Solo sirve para observar. No hace falta registrarse.
 - "Mientras no estabas": resumen desde la última visita.
 - Hemeroteca y línea de tiempo de los cambios.
 - Cola de peticiones.
+- Tu personaje (ver abajo).
 - Enlace propio para cada habitante y cada noticia.
 
 **Funcionamiento:** el mundo se calcula en un solo sitio. Cada hora se publica un archivo con el siguiente día del mundo, y el navegador lo reproduce como si fuera en directo. La web es estática y no puede modificar el mundo.
+
+### Tu personaje
+
+Quien entra con su cuenta de Google puede mandar un habitante, uno por persona.
+
+- Elige su aspecto y su carácter, no su nombre: se gana un mote, como los demás.
+- Llega como un forastero más, en una de las siguientes publicaciones. Si no hay sitio, espera su turno.
+- No se controla ni se puede cambiar. Si muere, se puede mandar otro.
+- Las cuentas están en Supabase (`supabase/`), fuera del mundo. Al mundo solo entra un identificador al azar, y si Supabase falla, el mundo sigue.
+- El correo nunca se publica, y la cuenta se puede borrar.
 
 ## El periódico y la red social
 

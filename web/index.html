@@ -19,6 +19,7 @@
   <div class="actions">
     <button id="live" type="button" aria-pressed="false" data-text="live" hidden>En directo</button>
     <a id="paper-link" href="#numero-1" data-text="paper" hidden>Periódico</a>
+    <button id="guest-open" type="button" data-text="guestButton" hidden>Tu personaje</button>
   </div>
   <details id="news-box">
     <summary data-text="news">Últimos sucesos</summary>
@@ -48,6 +49,11 @@
 <dialog id="paper" aria-labelledby="paper-title">
   <button id="paper-close" type="button" data-label="closePaper" aria-label="Cerrar periódico"><svg viewBox="0 0 12 12"><path d="M1 2h2v1h1v1h1v1h2V4h1V3h1V2h2v2h-1v1H9v2h1v1h1v2H9V9H8V8H7V7H5v1H4v1H3v1H1V8h1V7h1V5H2V4H1z"/></svg></button>
   <div id="paper-content"></div>
+</dialog>
+
+<dialog id="guest" aria-labelledby="guest-title">
+  <button id="guest-close" type="button" data-label="closeGuest" aria-label="Cerrar tu personaje"><svg viewBox="0 0 12 12"><path d="M1 2h2v1h1v1h1v1h2V4h1V3h1V2h2v2h-1v1H9v2h1v1h1v2H9V9H8V8H7V7H5v1H4v1H3v1H1V8h1V7h1V5H2V4H1z"/></svg></button>
+  <div id="guest-content"></div>
 </dialog>
 
 <div class="zoom">

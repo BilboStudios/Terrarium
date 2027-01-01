@@ -1,6 +1,6 @@
 // Formato de un día grabado. Lo escribe herramientas/record.ts y la vista solo lo reproduce.
 
-import type { PersonRef } from './person.ts';
+import type { Look, PersonRef } from './person.ts';
 
 export const RECORDING_VERSION = 6;
 
@@ -67,6 +67,7 @@ export interface RecordedPerson extends PersonRef {
 export interface VisiblePerson {
   id: number;
   sex: 'female' | 'male';
+  look?: Look;
   stage: LifeStage;
   /** Posición en casillas, con decimales mientras camina. */
   x: number;
@@ -89,7 +90,7 @@ export function peopleAt(recording: Recording, time: number): VisiblePerson[] {
   const frame = Math.floor(time);
   const progress = time - frame;
   const visible: VisiblePerson[] = [];
-  for (const { id, sex, stage, from, cells, activities } of recording.people) {
+  for (const { id, sex, look, stage, from, cells, activities } of recording.people) {
     const cell = cells[frame - from];
     if (cell === undefined) continue;
     const next = cells[frame - from + 1] ?? cell;
@@ -98,7 +99,7 @@ export function peopleAt(recording: Recording, time: number): VisiblePerson[] {
     const dx = (next % width) - x;
     const dy = Math.floor(next / width) - y;
     const walking = next === cell ? 0 : dx < 0 ? -1 : 1;
-    visible.push({ id, sex, stage, x: x + dx * progress, y: y + dy * progress, walking, activity: activityAt(activities, frame)?.[1] ?? null });
+    visible.push({ id, sex, ...(look && { look }), stage, x: x + dx * progress, y: y + dy * progress, walking, activity: activityAt(activities, frame)?.[1] ?? null });
   }
   return visible;
 }

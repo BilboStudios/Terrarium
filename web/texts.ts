@@ -2,6 +2,9 @@
 
 export type Language = 'es' | 'en';
 
+/** De cada rasgo: su nombre y cómo se es con poco y con mucho. */
+type TraitTexts = Record<'sociability' | 'generosity' | 'courage' | 'temper', [name: string, low: string, high: string]>;
+
 const es = {
   title: 'Terrarium: una sociedad en miniatura',
   map: 'Mapa del mundo visto desde arriba. Con las flechas te mueves, con más y menos cambias el zoom y con la barra espaciadora pausas.',
@@ -27,6 +30,8 @@ const es = {
   life: 'Su vida',
   paper: 'Periódico',
   closePaper: 'Cerrar periódico',
+  guestButton: 'Tu personaje',
+  closeGuest: 'Cerrar tu personaje',
   paperName: 'La Voz del Terrario',
   noPaper: 'Ese número todavía no ha salido. Hay uno al acabar cada año del mundo, que aquí es un día.',
   quietYear: 'Este año no ha pasado nada digno de imprimirse.',
@@ -40,6 +45,52 @@ const es = {
   date: (year: number, day: number) => `Año ${year}, día ${day}`,
   population: (total: number, asleep: number) =>
     `${total} ${total === 1 ? 'habitante' : 'habitantes'}${asleep > 0 ? `, ${asleep} durmiendo` : ''}`,
+  guest: {
+    title: 'Tu personaje',
+    loading: 'Un momento…',
+    pitch: [
+      'Manda a alguien a vivir a Terrarium. Eliges su aspecto y su carácter, y llega como un forastero más.',
+      'A partir de ahí no lo controlas: hará amigos, pasará hambre o tendrá hijos por su cuenta, y tú podrás seguirlo.',
+      'Hay un personaje por persona.',
+    ],
+    googleBlocked: 'No se ha podido cargar el botón de Google. Puede que lo bloquee alguna extensión del navegador.',
+    signInFailed: 'No se ha podido entrar. Vuelve a probar.',
+    expired: 'Se ha cerrado tu sesión. Vuelve a entrar.',
+    failed: 'Ahora mismo no se puede. Vuelve a probar dentro de un rato.',
+    retry: 'Volver a probar',
+    sex: 'Sexo',
+    female: 'Mujer',
+    male: 'Hombre',
+    skin: 'Piel',
+    hair: 'Pelo',
+    clothes: 'Ropa',
+    balanced: 'término medio',
+    traits: {
+      sociability: ['Sociabilidad', 'Va por libre', 'Sociable'],
+      generosity: ['Generosidad', 'Egoísta', 'Lo da todo'],
+      courage: ['Valor', 'Prudente', 'Valiente'],
+      temper: ['Genio', 'Con calma', 'Mal genio'],
+    } as TraitTexts,
+    warning: 'Piénsalo bien: una vez enviado no se puede cambiar, y solo podrás mandar otro cuando muera.',
+    send: 'Mandarlo al mundo',
+    sendFailed: 'No se ha podido enviar. Vuelve a probar dentro de un rato.',
+    sent: 'Está de camino. El mundo se entera cada pocas horas: vuelve luego para saber cuándo llega.',
+    waiting: (ahead: number) =>
+      `Espera a que haya sitio en el mundo. ${ahead === 0 ? 'Es el siguiente de la cola.' : `Tiene a ${ahead} delante en la cola.`}`,
+    coming: (hours: number) => `Ya se acerca: llega en ${hours === 1 ? 'una hora' : `unas ${hours} horas`}.`,
+    alive: (person: number, sex: 'female' | 'male') => `Vive en Terrarium. Es ${sex === 'male' ? 'el' : 'la'} ${person}.`,
+    dead: (person: number, sex: 'female' | 'male') => `${sex === 'male' ? 'El' : 'La'} ${person} ha muerto. En su ficha está toda su vida, y quizá tenga hijos a los que seguir.`,
+    watch: 'Ver en el mapa',
+    remember: 'Ver su vida',
+    another: 'Mandar otro',
+    signOut: 'Cerrar sesión',
+    deleteAccount: 'Borrar mi cuenta',
+    deleteWarning: 'Se borra tu cuenta y nadie podrá saber qué personaje era el tuyo, tampoco tú. Si ya ha llegado, seguirá con su vida. No se puede deshacer.',
+    deleteForever: 'Borrar para siempre',
+    cancel: 'Cancelar',
+    deleted: 'Tu cuenta se ha borrado.',
+    privacy: 'Qué datos guardamos',
+  },
 };
 
 const en: typeof es = {
@@ -67,6 +118,8 @@ const en: typeof es = {
   life: 'Life so far',
   paper: 'Newspaper',
   closePaper: 'Close newspaper',
+  guestButton: 'Your character',
+  closeGuest: 'Close your character',
   paperName: 'The Terrarium Voice',
   noPaper: 'That issue isn’t out yet. There is one at the end of each year of the world, which is one day here.',
   quietYear: 'Nothing worth printing happened this year.',
@@ -80,6 +133,51 @@ const en: typeof es = {
   date: (year, day) => `Year ${year}, day ${day}`,
   population: (total, asleep) =>
     `${total} ${total === 1 ? 'inhabitant' : 'inhabitants'}${asleep > 0 ? `, ${asleep} asleep` : ''}`,
+  guest: {
+    title: 'Your character',
+    loading: 'One moment…',
+    pitch: [
+      'Send someone to live in Terrarium. You choose their looks and their character, and they arrive like any other stranger.',
+      'After that you don’t control them: they’ll make friends, go hungry or have children on their own, and you can follow along.',
+      'One character per person.',
+    ],
+    googleBlocked: 'The Google button couldn’t be loaded. A browser extension may be blocking it.',
+    signInFailed: 'You couldn’t be signed in. Please try again.',
+    expired: 'Your session has ended. Please sign in again.',
+    failed: 'That’s not possible right now. Try again in a while.',
+    retry: 'Try again',
+    sex: 'Sex',
+    female: 'Woman',
+    male: 'Man',
+    skin: 'Skin',
+    hair: 'Hair',
+    clothes: 'Clothes',
+    balanced: 'in between',
+    traits: {
+      sociability: ['Sociability', 'Loner', 'Sociable'],
+      generosity: ['Generosity', 'Selfish', 'Gives it all'],
+      courage: ['Courage', 'Cautious', 'Brave'],
+      temper: ['Temper', 'Calm', 'Hot-headed'],
+    } as TraitTexts,
+    warning: 'Choose carefully: once sent, they can’t be changed, and you can only send another when they die.',
+    send: 'Send them into the world',
+    sendFailed: 'They couldn’t be sent. Try again in a while.',
+    sent: 'They’re on their way. The world finds out every few hours: come back later to see when they arrive.',
+    waiting: (ahead) => `They’re waiting for room in the world. ${ahead === 0 ? 'They’re next in line.' : `There ${ahead === 1 ? 'is' : 'are'} ${ahead} ahead in line.`}`,
+    coming: (hours) => `Almost there: they arrive in about ${hours === 1 ? 'an hour' : `${hours} hours`}.`,
+    alive: (person) => `Living in Terrarium as no. ${person}.`,
+    dead: (person) => `No. ${person} has died. Their profile holds their whole life, and there may be children to follow.`,
+    watch: 'See them on the map',
+    remember: 'See their life',
+    another: 'Send another',
+    signOut: 'Sign out',
+    deleteAccount: 'Delete my account',
+    deleteWarning: 'Your account will be deleted and nobody will be able to tell which character was yours, not even you. If they’ve arrived, their life goes on. This can’t be undone.',
+    deleteForever: 'Delete forever',
+    cancel: 'Cancel',
+    deleted: 'Your account has been deleted.',
+    privacy: 'What data we keep',
+  },
 };
 
 export const TEXTS: Record<Language, typeof es> = { es, en };

@@ -1,4 +1,5 @@
 // Dibujos en píxeles. Cada letra es un color de la paleta de cada uno; el punto es transparente.
+import type { Look, PersonRef } from './person.ts';
 
 export const TILE = 16;
 export const PERSON_WIDTH = 10;
@@ -21,10 +22,11 @@ const LEGS = [
   ['..s..s..', '..s.....'],
 ];
 
-const SKINS = ['#f0c39b', '#d99e70', '#b0744a', '#7d4f35'];
-const HAIRS = ['#2f2430', '#5b3626', '#8f5a2c', '#c98f3d', '#a8452e'];
+// Quien pide un habitante guarda la posición de cada color: se pueden añadir al final, pero no quitar ni cambiar de orden.
+export const SKINS = ['#f0c39b', '#d99e70', '#b0744a', '#7d4f35'] as const;
+export const HAIRS = ['#2f2430', '#5b3626', '#8f5a2c', '#c98f3d', '#a8452e'] as const;
 const ELDER_HAIR = '#d8d4dc';
-const CLOTHES = [
+export const CLOTHES = [
   ['#c8553d', '#933a30'],
   ['#e0a63c', '#ab7528'],
   ['#5a6fa8', '#3f4c7c'],
@@ -67,17 +69,20 @@ function paint(rows: string[], palette: Record<string, string>): HTMLCanvasEleme
   return canvas;
 }
 
-/** El aspecto sale del número del habitante, así que siempre es el mismo. `step` es 0 parado, 1 o 2 andando. */
-export function personSprite(
-  id: number,
-  sex: 'female' | 'male',
-  step: number,
-  elder: boolean,
-): HTMLCanvasElement {
-  const look = Math.imul(id, 2654435761) >>> 0;
-  const skin = SKINS[look % SKINS.length] ?? '';
-  const hair = elder ? ELDER_HAIR : (HAIRS[(look >>> 5) % HAIRS.length] ?? '');
-  const [cloth, shade] = CLOTHES[(look >>> 11) % CLOTHES.length] ?? ['', ''];
+/** El aspecto elegido o, si no, uno que sale del número del habitante, así que siempre es el mismo. */
+function lookOf({ id, look }: Pick<PersonRef, 'id' | 'look'>): Look {
+  if (look) return look;
+  const hash = Math.imul(id, 2654435761) >>> 0;
+  return { skin: hash % SKINS.length, hair: (hash >>> 5) % HAIRS.length, clothes: (hash >>> 11) % CLOTHES.length };
+}
+
+/** `step` es 0 parado, 1 o 2 andando. */
+export function personSprite(person: PersonRef, step: number, elder: boolean): HTMLCanvasElement {
+  const { sex } = person;
+  const look = lookOf(person);
+  const skin = SKINS[look.skin] ?? SKINS[0];
+  const hair = elder ? ELDER_HAIR : (HAIRS[look.hair] ?? HAIRS[0]);
+  const [cloth, shade] = CLOTHES[look.clothes] ?? CLOTHES[0];
   const key = [skin, hair, cloth, sex, step].join();
   let sprite = cache.get(key);
   if (!sprite) {
@@ -91,8 +96,7 @@ export function personSprite(
 const INFANT = ['.sss.', 'sksks', 'ccccc', '.ccc.'];
 
 export function infantSprite(id: number): HTMLCanvasElement {
-  const look = Math.imul(id, 2654435761) >>> 0;
-  const skin = SKINS[look % SKINS.length] ?? '';
+  const skin = SKINS[lookOf({ id }).skin] ?? SKINS[0];
   const key = `infant${skin}`;
   let sprite = cache.get(key);
   if (!sprite) {

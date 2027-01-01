@@ -331,7 +331,7 @@ function drawPerson(
   const size = sizeOf(person);
   const width = PERSON_WIDTH * size;
   const height = PERSON_HEIGHT * size;
-  const sprite = personSprite(person.id, person.sex, step, person.stage === 'elder');
+  const sprite = personSprite(person, step, person.stage === 'elder');
   if (person.activity === 'warm-up' && person.walking === 0) {
     // Se sienta: no se le ven las piernas.
     const seen = sprite.height - 3;
@@ -382,7 +382,7 @@ function drawSleeper(context: CanvasRenderingContext2D, person: VisiblePerson, x
   context.rotate(-Math.PI / 2);
   const width = PERSON_WIDTH * sizeOf(person);
   const height = PERSON_HEIGHT * sizeOf(person);
-  const sprite = personSprite(person.id, person.sex, 0, person.stage === 'elder');
+  const sprite = personSprite(person, 0, person.stage === 'elder');
   context.drawImage(sprite, -width / 2, -height / 2, width, height);
   context.restore();
   drawSnore(context, x, y, person.id, now);

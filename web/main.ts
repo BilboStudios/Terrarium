@@ -1,6 +1,8 @@
+import { BACKEND } from './backend.ts';
 import { type Camera, clampCamera, panCamera, type Size, zoomCamera } from './camera.ts';
 import { element } from './dom.ts';
 import { Days, fetchJson, locate } from './days.ts';
+import { GuestPanel } from './guest-panel.ts';
 import { CardPanel, linkPeople } from './panel.ts';
 import { describe } from './news.ts';
 import { Newspaper, paperAddress, parsePaperAddress } from './newspaper.ts';
@@ -157,6 +159,15 @@ function start(initialSite: Site, days: Days, firstRecording: Recording, firstSt
     choose(scene.personAt(point.x, point.y, time, Math.max(TILE, (24 * ratio) / camera.scale)));
   }
 
+  // Solo en directo: una grabación suelta no recibe a nadie.
+  if (BACKEND && site.live) {
+    new GuestPanel(BACKEND, () => language, (person) => {
+      setPlaying(true);
+      setLive(true);
+      choose(person);
+    });
+  }
+
   // Reproducción
 
   const newest = () => lastVisibleStep(site, Date.now());
@@ -294,7 +305,7 @@ function start(initialSite: Site, days: Days, firstRecording: Recording, firstSt
     canvas.focus({ preventScroll: true });
   });
   addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !element('paper', HTMLDialogElement).open) choose(null);
+    if (event.key === 'Escape' && !document.querySelector('dialog[open]')) choose(null);
   });
   addEventListener('hashchange', openFromAddress);
 
